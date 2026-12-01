@@ -31,6 +31,14 @@ public class GameFlowController : MonoBehaviour
 
     private bool transitionStarted;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public void CancelPendingTransitionForDebug()
+    {
+        StopAllCoroutines();
+        transitionStarted = false;
+    }
+#endif
+
     private void Awake()
     {
         if (Instance != null &&

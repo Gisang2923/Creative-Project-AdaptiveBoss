@@ -210,12 +210,12 @@ Boss reaches 0 HP
 → death animation completes  
 → black silhouette is removed  
 → human appearance is revealed  
-→ camera focuses and zooms toward the boss  
-→ short silent hold  
-→ player says `"...인간인 건가?"`  
-→ camera returns  
-→ fake clear UI appears  
-→ confirmation transitions to Afterlife
+→ camera slowly focuses and zooms toward the boss
+→ short silent hold with no player reaction line or zoom out
+→ fade to black while keeping the zoomed composition
+→ automatic fake clear text and attempted world exit
+→ brief visual and audio glitch, then an exit failure message held for four seconds
+→ immediate transition to Afterlife while the error message remains visible
 
 Do not show the Fake Clear before the identity-reveal presentation has completed.
 

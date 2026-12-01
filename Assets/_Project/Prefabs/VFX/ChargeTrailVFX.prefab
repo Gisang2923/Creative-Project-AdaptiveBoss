@@ -49,6 +49,11 @@ MonoBehaviour:
   trailHeight: 1
   verticalOffset: 0.2
   widthMultiplier: 1.3
+  silverTrailMaterial: {fileID: 2100000, guid: 9d8a816dbdf44d1b9c5a0be0d5b3d66b, type: 2}
+  silverTrailColor: {r: 0.88, g: 0.92, b: 1, a: 0.9}
+  maxSparks: 10
+  act1SparkColor: {r: 0.16, g: 0.16, b: 0.18, a: 0.55}
+  act2SparkColor: {r: 0.85, g: 0.91, b: 1, a: 0.7}
 --- !u!1 &5934530360336114448
 GameObject:
   m_ObjectHideFlags: 0

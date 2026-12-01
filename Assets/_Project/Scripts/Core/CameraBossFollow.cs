@@ -12,6 +12,9 @@ public class CameraBossFollow : MonoBehaviour
     [SerializeField]
     private Camera targetCamera;
 
+    [SerializeField]
+    private SpriteRenderer backgroundRenderer;
+
     [Header("Composition")]
     [SerializeField, Range(0.3f, 0.5f)]
     private float bossScreenPosition = 0.4f;
@@ -29,6 +32,9 @@ public class CameraBossFollow : MonoBehaviour
 
     [SerializeField]
     private float maxX = 6f;
+
+    [SerializeField, Min(0f)]
+    private float backgroundEdgePadding = 0.5f;
 
     private float velocityX;
 
@@ -107,16 +113,51 @@ public class CameraBossFollow : MonoBehaviour
                 );
         }
 
-        targetX =
-            Mathf.Clamp(
-                targetX,
-                minX,
-                maxX
+        float cameraOffsetX =
+            targetCamera.transform.position.x -
+            transform.position.x;
+
+        float lowerX = minX;
+        float upperX = maxX;
+
+        if (backgroundRenderer != null)
+        {
+            Bounds background = backgroundRenderer.bounds;
+            float halfViewWidth = cameraWidth * 0.5f;
+
+            lowerX = Mathf.Max(
+                lowerX,
+                background.min.x + halfViewWidth +
+                    backgroundEdgePadding - cameraOffsetX
             );
+            upperX = Mathf.Min(
+                upperX,
+                background.max.x - halfViewWidth -
+                    backgroundEdgePadding - cameraOffsetX
+            );
+        }
+
+        // The viewport can be wider than the background at unusual
+        // aspect ratios. Keep the camera centered in that case.
+        if (lowerX > upperX)
+        {
+            lowerX = upperX =
+                backgroundRenderer != null
+                    ? backgroundRenderer.bounds.center.x - cameraOffsetX
+                    : (minX + maxX) * 0.5f;
+        }
+
+        targetX = Mathf.Clamp(targetX, lowerX, upperX);
+
+        float currentX = Mathf.Clamp(
+            transform.position.x,
+            lowerX,
+            upperX
+        );
 
         float difference =
             targetX -
-            transform.position.x;
+            currentX;
 
         float currentDeadZone =
             adaptiveFocusWeight > 0.01f
@@ -126,6 +167,15 @@ public class CameraBossFollow : MonoBehaviour
         if (Mathf.Abs(difference) <
             currentDeadZone)
         {
+            if (!Mathf.Approximately(
+                    transform.position.x,
+                    currentX))
+            {
+                transform.position = new Vector3(
+                    currentX, fixedY, fixedZ
+                );
+                velocityX = 0f;
+            }
             return;
         }
 
@@ -138,13 +188,15 @@ public class CameraBossFollow : MonoBehaviour
 
         float newX =
             Mathf.SmoothDamp(
-                transform.position.x,
+                currentX,
                 targetX,
                 ref velocityX,
                 currentSmoothTime,
                 Mathf.Infinity,
                 Time.unscaledDeltaTime
             );
+
+        newX = Mathf.Clamp(newX, lowerX, upperX);
 
         transform.position =
             new Vector3(

@@ -102,6 +102,10 @@ public class BossAction : MonoBehaviour
     [SerializeField] private Transform visual;
     [SerializeField] private Collider2D bodyCollider;
 
+    [Header("Arena Edges")]
+    [SerializeField] private Collider2D leftArenaWall;
+    [SerializeField] private Collider2D rightArenaWall;
+
     [Header("Charge Slash VFX")]
     [SerializeField]
     private ChargeTrailVFX chargeTrailPrefab;
@@ -1113,6 +1117,8 @@ public class BossAction : MonoBehaviour
             .PlayDash();
 
         float elapsed = 0f;
+        float previousDashX = rb.position.x;
+        int blockedSteps = 0;
 
         while (
             (targetX - transform.position.x) *
@@ -1132,6 +1138,16 @@ public class BossAction : MonoBehaviour
 
             yield return
                 new WaitForFixedUpdate();
+
+            // Stop pushing against an arena wall. The existing
+            // maximum dash duration still guards other stalls.
+            blockedSteps =
+                Mathf.Abs(rb.position.x - previousDashX) < 0.01f
+                    ? blockedSteps + 1
+                    : 0;
+            previousDashX = rb.position.x;
+            if (blockedSteps >= 2)
+                break;
         }
 
 
@@ -1160,7 +1176,8 @@ public class BossAction : MonoBehaviour
 
             activeChargeTrail.Setup(
                 dashStartCenter,
-                dashEndCenter
+                dashEndCenter,
+                postPassDelay
             );
         }
 
@@ -1386,6 +1403,11 @@ public class BossAction : MonoBehaviour
             player.position.x +
             spawnSide *
             jumpSlamSpawnSideOffset;
+
+        // The jump vanish bypasses physics while the body collider is
+        // disabled, so keep its reappearance inside the arena walls.
+        spawnX = ClampJumpSlamXToArena(spawnX);
+        landingX = ClampJumpSlamXToArena(landingX);
 
         float fallDistance =
             Mathf.Max(
@@ -1703,5 +1725,24 @@ public class BossAction : MonoBehaviour
         if (rb != null)
             rb.gravityScale =
                 defaultGravityScale;
+    }
+
+    private float ClampJumpSlamXToArena(float x)
+    {
+        if (leftArenaWall == null || rightArenaWall == null)
+            return x;
+
+        float halfBodyWidth =
+            bodyCollider is CapsuleCollider2D capsule
+                ? capsule.size.x * 0.5f *
+                    Mathf.Abs(transform.lossyScale.x)
+                : 0.5f;
+        float margin = halfBodyWidth + 0.05f;
+
+        return Mathf.Clamp(
+            x,
+            leftArenaWall.bounds.max.x + margin,
+            rightArenaWall.bounds.min.x - margin
+        );
     }
 }

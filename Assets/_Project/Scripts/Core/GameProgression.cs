@@ -1,6 +1,9 @@
 using System;
 using UnityEngine;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+[DefaultExecutionOrder(-200)]
+#endif
 public class GameProgression : MonoBehaviour
 {
     public static GameProgression Instance { get; private set; }
@@ -162,6 +165,13 @@ public class GameProgression : MonoBehaviour
         DontDestroyOnLoad(
             gameObject
         );
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Apply a shortcut started from a scene without GameProgression
+        // before BossBattleIntroController checks the first-encounter phase.
+        if (Act2DebugShortcut.ConsumePendingSetup())
+            PrepareAct2DebugBattle();
+#endif
     }
 
     public void RegisterDefeat()
@@ -486,6 +496,35 @@ public class GameProgression : MonoBehaviour
         NotifyChanged();
         OnPhaseChanged?.Invoke(currentPhase);
     }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public void PrepareAct2DebugBattle()
+    {
+        currentPhase = GamePhase.Act2Adaptive;
+        attackLevel = MaxAttackLevel;
+        healthLevel = MaxHealthLevel;
+        fearRecoveryStage = MaxFearRecoveryStage;
+        fearRecoveryPending = false;
+        growthPoints = 0;
+        pendingGrowthPoints = 0;
+
+        defeatCount = 0;
+        act2DefeatCount = 0;
+        victoryCount = 0;
+        lastPresentedFearRecoveryStage = MaxFearRecoveryStage;
+        act2IntroShown = true;
+        act2FirstDefeatDialoguePending = false;
+        act2FirstDefeatDialogueShown = false;
+        act2TruthDialoguePending = false;
+        act2TruthDialogueShown = false;
+        act2AdaptiveBehaviorExperiencedThisRun = false;
+        afterlifeNpcMet = true;
+        firstAfterlifeMonologueShown = true;
+
+        OnPhaseChanged?.Invoke(currentPhase);
+        NotifyChanged();
+        Debug.Log("[Progression] Debug Act2 battle: max stats and fear recovery.");
+    }
+#endif
 #if UNITY_EDITOR
 
     [ContextMenu(
