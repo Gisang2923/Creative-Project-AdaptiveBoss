@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class GameFlowController : MonoBehaviour
@@ -69,11 +70,17 @@ public class GameFlowController : MonoBehaviour
             "[Game Flow] Player Defeat"
         );
 
-        // Death animation을 보여주기 위한 시간
-        yield return new WaitForSeconds(
+        // Fallback when the death presentation component is absent.
+        yield return new WaitForSecondsRealtime(
             playerDeathDelay
         );
 
+        Debug.LogWarning("[Game Flow] Death presentation is missing. Press E to retry.");
+        while (Keyboard.current == null ||
+               !Keyboard.current.eKey.wasPressedThisFrame)
+            yield return null;
+
+        Time.timeScale = 1f;
         LoadAfterlife();
     }
     public void CompletePlayerDeathPresentation()

@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerDamageReceiver : DamageReceiver
 {
@@ -313,6 +314,9 @@ public class PlayerDamageReceiver : DamageReceiver
             rb.linearVelocity =
                 Vector2.zero;
         }
+
+        playerMovement?.SetInputLocked(true);
+        GetComponent<PlayerInput>()?.DeactivateInput();
 
         GameProgression.Instance?
             .RegisterDefeat();

@@ -86,6 +86,8 @@ public class PlayerAnimator : MonoBehaviour
     private PlayableGraph upgradeGraph;
     private bool upgradePresentation;
     private float upgradeEndTime;
+    public bool IsUpgradeAnimationPlaying =>
+        upgradePresentation && upgradeGraph.IsValid();
 
     private void Awake()
     {

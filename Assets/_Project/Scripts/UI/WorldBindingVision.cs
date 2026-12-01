@@ -124,40 +124,25 @@ public sealed class WorldBindingVision : MaskableGraphic
 
     public void Begin(int stage, GamePhase phase)
     {
+        // The Volume handles fear. This overlay remains for injury and heals.
         if (playerHealth != null && playerHealth.IsDead)
         {
             HideImmediately();
             return;
         }
 
-        if (phase == GamePhase.Act1 && (stage == 1 || stage == 2))
-        {
-            mode = VignetteMode.Binding;
-            entryElapsed = 0f;
-            entering = true;
-            currentStrength = Mathf.Clamp01(settings.BindingStrength);
-        }
-        else if (phase == GamePhase.Act1 && stage == 3)
-        {
-            mode = VignetteMode.Stage3Injury;
-            entering = false;
-            currentStrength = Mathf.Clamp01(settings.Stage3Strength);
-        }
-        else if ((phase == GamePhase.Act1 && stage >= 4) ||
-                 phase == GamePhase.Act2Adaptive)
+        if (phase == GamePhase.Act1 || phase == GamePhase.Act2Adaptive)
         {
             mode = VignetteMode.LowHealth;
             entering = false;
             UpdateHealthTarget();
             currentStrength = targetStrength;
+            UpdateShader();
         }
         else
         {
             HideImmediately();
-            return;
         }
-
-        UpdateShader();
     }
 
     public void HideImmediately()
@@ -390,7 +375,8 @@ public sealed class WorldBindingVision : MaskableGraphic
         }
 
         float strength = Mathf.Clamp01(currentStrength);
-        Color vignetteColor = binding ? Color.black : settings.InjuryColor;
+        Color vignetteColor = binding ? Color.black :
+            mode == VignetteMode.None ? settings.HealColor : settings.InjuryColor;
         if (healing)
         {
             center = Vector2.Lerp(center, new Vector2(0.5f, 0.5f), healBlend);

@@ -191,6 +191,7 @@ public class Act1ClearPresentationController
         if (isPlaying)
             return;
 
+        FindFirstObjectByType<BossBattleIntroController>()?.HideCombatHud();
 
         StartCoroutine(
             PresentationRoutine()

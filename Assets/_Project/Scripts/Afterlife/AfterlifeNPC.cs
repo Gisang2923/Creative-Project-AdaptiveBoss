@@ -18,7 +18,6 @@ public class AfterlifeNPC : MonoBehaviour
     {
         FirstDialogue,
         Act1RecoveryDialogue,
-
         MenuReady,
         MenuOpen,
 
@@ -98,6 +97,7 @@ public class AfterlifeNPC : MonoBehaviour
 
     [SerializeField, TextArea(2, 4)]
     private string[] growthLockedLines = CreateDefaultGrowthLockedLines();
+
     [Header("Act1 Clear Event")]
     [SerializeField]
     private string playerSpeakerName =
@@ -146,30 +146,31 @@ public class AfterlifeNPC : MonoBehaviour
     private static string[] CreateDefaultFirstDialogueLines() => new[]
     {
         "눈을 떴군.",
-        "나는 자네를 그곳으로 돌려보내는 역할을 맡았네.",
-        "다시 나아가겠는가?",
-        "나아갈 의지가 있다면, 나는 자네가 다시 도전할 준비를 돕겠네."
+        "이곳에 처음 오는 모양이네.",
+        "나는 이곳에 머무는 이들이 다시 나아갈 수 있도록 돕는 역할을 맡고 있네.",
+        "자네에게 무슨 일이 있었는지는 모르겠지만…",
+        "다시 나아가겠다는 의지만큼은 분명해 보이는군."
     };
 
     private static string[] CreateDefaultAct1RecoveryLines() => new[]
     {
         "다시 돌아왔군.",
-        "아직 나아갈 의지가 남아 있는가?",
-        "그렇다면 준비하게. 나는 자네가 다시 나아갈 수 있도록 도울 것이니."
+        "스스로 다시 나아가기로 했군.",
+        "그 선택이 자네를 조금씩 바꾸는 것 같네."
     };
 
     private static string[] CreateDefaultStage2RecoveryLines() => new[]
     {
         "다시 돌아왔군.",
         "처음 왔을 때보다 상태가 조금 나아진 것 같군.",
-        "다시 나아갈 의지가 있다면 돌려보내겠네."
+        "이번에도 스스로 돌아왔으니, 그 마음은 분명 더 단단해졌겠지."
     };
 
     private static string[] CreateDefaultStage3RecoveryLines() => new[]
     {
         "돌아왔군.",
         "무슨 일이 있었는지는 모르겠지만, 자네가 조금씩 달라지고 있는 것은 알겠네.",
-        "아직 끝을 보려는 마음은 변함없는가?"
+        "그 변화가 이제는 분명히 보이네."
     };
 
     private static string[] CreateDefaultStage4RecoveryLines() => new[]
@@ -340,6 +341,7 @@ public class AfterlifeNPC : MonoBehaviour
     private AfterlifeWillMessage willMessage;
 
     private bool playerInRange;
+    private bool interactionSuspended;
 
     private NpcState state =
         NpcState.FirstDialogue;
@@ -424,6 +426,7 @@ public class AfterlifeNPC : MonoBehaviour
 
             actionMenu.OnReturnSelected +=
                 HandleReturnSelected;
+
         }
     }
 
@@ -449,11 +452,12 @@ public class AfterlifeNPC : MonoBehaviour
             actionMenu.OnReturnSelected -=
                 HandleReturnSelected;
         }
+
     }
 
     private void Update()
     {
-        if (!playerInRange)
+        if (!playerInRange || interactionSuspended)
             return;
 
 
@@ -885,7 +889,6 @@ public class AfterlifeNPC : MonoBehaviour
             return;
         }
 
-
         if (state ==
             NpcState.Farewell)
         {
@@ -909,6 +912,7 @@ public class AfterlifeNPC : MonoBehaviour
             return;
         }
     }
+
     private void CompleteAct1DeathVisit()
     {
         GameProgression progression =
@@ -1199,6 +1203,15 @@ public class AfterlifeNPC : MonoBehaviour
         SetPrompt(false);
     }
 
+    public void SetInteractionSuspended(bool suspended)
+    {
+        interactionSuspended = suspended;
+        if (suspended)
+            SetPrompt(false);
+        else if (playerInRange)
+            SetPrompt(true);
+    }
+
     private void SetPrompt(
         bool visible)
     {
@@ -1206,7 +1219,7 @@ public class AfterlifeNPC : MonoBehaviour
             return;
 
         interactPrompt.SetActive(
-            visible
+            visible && !interactionSuspended
         );
     }
 }

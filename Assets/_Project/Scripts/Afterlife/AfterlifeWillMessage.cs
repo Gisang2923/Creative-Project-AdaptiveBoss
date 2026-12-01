@@ -20,9 +20,9 @@ public sealed class AfterlifeWillMessage : MonoBehaviour
     private static readonly StageMessage[] Messages =
     {
         default,
-        new StageMessage("세계의 구속에 대한 저항이 시작되었습니다.", true),
-        new StageMessage("공격 능력에 대한 구속이 해제되었습니다.", false),
-        new StageMessage("시야에 대한 구속이 해제되었습니다.", false),
+        new StageMessage("세계의 구속에 대한 저항이 시작되었습니다.\n어둠 속에서 희미하게 시야가 돌아옵니다.", true),
+        new StageMessage("공격 능력에 대한 구속이 해제되었습니다.\n어둠이 조금 더 걷혔습니다.", false),
+        new StageMessage("시야를 가리던 어둠이 대부분 걷혔습니다.", false),
         new StageMessage(
             "모든 구속이 해제되었습니다.\n스테이터스 강화가 해금되었습니다.",
             true

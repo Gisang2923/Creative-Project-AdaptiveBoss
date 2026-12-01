@@ -2167,33 +2167,28 @@ MonoBehaviour:
   growthUI: {fileID: 1594696789}
   returnAttemptController: {fileID: 886816205}
   actionMenu: {fileID: 737787492}
-  speakerName: ???
+  speakerName: "\uB0AF\uC120 \uC790"
   firstDialogueLines:
-  - "\uB208\uC744 \uB5B4\uAD70."
-  - "\uB098\uB294 \uC790\uB124\uB97C \uADF8\uACF3\uC73C\uB85C \uB3CC\uB824\uBCF4\uB0B4\uB294
-    \uC5ED\uD560\uC744 \uB9E1\uC558\uB124."
-  - "\uB2E4\uC2DC \uB098\uC544\uAC00\uACA0\uB294\uAC00?"
-  - "\uB098\uC544\uAC08 \uC758\uC9C0\uAC00 \uC788\uB2E4\uBA74, \uB098\uB294 \uC790\uB124\uAC00
-    \uB2E4\uC2DC \uB3C4\uC804\uD560 \uC900\uBE44\uB97C \uB3D5\uACA0\uB124."
+  - "눈을 떴군."
+  - "이곳에 처음 오는 모양이네."
+  - "나는 이곳에 머무는 이들이 다시 나아갈 수 있도록 돕는 역할을 맡고 있네."
+  - "자네에게 무슨 일이 있었는지는 모르겠지만…"
+  - "다시 나아가겠다는 의지만큼은 분명해 보이는군."
   act1RecoveryDialogueLines:
-  - "\uB2E4\uC2DC \uB3CC\uC544\uC654\uAD70."
-  - "\uC544\uC9C1 \uB098\uC544\uAC08 \uC758\uC9C0\uAC00 \uB0A8\uC544 \uC788\uB294\uAC00?"
-  - "\uADF8\uB807\uB2E4\uBA74 \uC900\uBE44\uD558\uAC8C. \uB098\uB294 \uC790\uB124\uAC00
-    \uB2E4\uC2DC \uB098\uC544\uAC08 \uC218 \uC788\uB3C4\uB85D \uB3C4\uC6B8 \uAC83\uC774\uB2C8."
+  - "다시 돌아왔군."
+  - "스스로 다시 나아가기로 했군."
+  - "그 선택이 자네를 조금씩 바꾸는 것 같네."
   act1RecoveryDialogueByStage:
   - stage: 2
     lines:
-    - "\uB2E4\uC2DC \uB3CC\uC544\uC654\uAD70."
-    - "\uCC98\uC74C \uC654\uC744 \uB54C\uBCF4\uB2E4 \uC0C1\uD0DC\uAC00 \uC870\uAE08
-      \uB098\uC544\uC9C4 \uAC83 \uAC19\uAD70."
-    - "\uB2E4\uC2DC \uB098\uC544\uAC08 \uC758\uC9C0\uAC00 \uC788\uB2E4\uBA74 \uB3CC\uB824\uBCF4\uB0B4\uACA0\uB124."
+    - "다시 돌아왔군."
+    - "처음 왔을 때보다 상태가 조금 나아진 것 같군."
+    - "이번에도 스스로 돌아왔으니, 그 마음은 분명 더 단단해졌겠지."
   - stage: 3
     lines:
-    - "\uB3CC\uC544\uC654\uAD70."
-    - "\uBB34\uC2A8 \uC77C\uC774 \uC788\uC5C8\uB294\uC9C0\uB294 \uBAA8\uB974\uACA0\uC9C0\uB9CC,
-      \uC790\uB124\uAC00 \uC870\uAE08\uC529 \uB2EC\uB77C\uC9C0\uACE0 \uC788\uB294
-      \uAC83\uC740 \uC54C\uACA0\uB124."
-    - "\uC544\uC9C1 \uB05D\uC744 \uBCF4\uB824\uB294 \uB9C8\uC74C\uC740 \uBCC0\uD568\uC5C6\uB294\uAC00?"
+    - "돌아왔군."
+    - "무슨 일이 있었는지는 모르겠지만, 자네가 조금씩 달라지고 있는 것은 알겠네."
+    - "그 변화가 이제는 분명히 보이네."
   - stage: 4
     lines:
     - "\u2026\u2026\uC774\uC81C\uC57C \uC790\uB124\uAC00 \uBCF8\uB798\uC758 \uBAA8\uC2B5\uC744
@@ -2207,7 +2202,7 @@ MonoBehaviour:
     - "\uBB34\uC5C7\uC744 \uAC15\uD654\uD560\uC9C0\uB294 \uC790\uB124\uAC00 \uC120\uD0DD\uD558\uAC8C."
   farewellDialogueLines:
   - "\uC900\uBE44\uAC00 \uB410\uB2E4\uBA74 \uB2E4\uC2DC \uAC00\uAC8C."
-  - "\uC774\uBC88\uC5D0\uB294 \uC870\uAE08 \uB354 \uB098\uC544\uAC08 \uC218 \uC788\uACA0\uC9C0."
+  - "\uADF8\uB300\uC758 \uD589\uC6B4\uC744 \uBE4C\uC9C0."
   maxStatsLines:
   - "\uC9C0\uAE08 \uC790\uB124\uC5D0\uAC8C \uB354 \uBCF4\uD0E4 \uAC83\uC740 \uC5C6\uAD70."
   growthLockedLines:
@@ -4567,8 +4562,8 @@ MonoBehaviour:
   healthValueText: {fileID: 165522449}
   attackMinusButton: {fileID: 194417516}
   attackPlusButton: {fileID: 168867547}
-  attackUpgradeAnimationClip: {fileID: 0}
-  healthUpgradeAnimationClip: {fileID: 0}
+  attackUpgradeAnimationClip: {fileID: 3331672701735269584, guid: 7bdce77acf9b0104b9c09220a34d719f, type: 3}
+  healthUpgradeAnimationClip: {fileID: 8553262253387417224, guid: 7bdce77acf9b0104b9c09220a34d719f, type: 3}
   healthMinusButton: {fileID: 95538434}
   healthPlusButton: {fileID: 162885384}
   closeButton: {fileID: 1835488325}

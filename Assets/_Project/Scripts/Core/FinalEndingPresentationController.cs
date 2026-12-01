@@ -247,6 +247,8 @@ public class FinalEndingPresentationController : MonoBehaviour
         finaleStarted = true;
         AwaitingFinalBlow = false;
 
+        FindFirstObjectByType<BossBattleIntroController>()?.HideCombatHud();
+
         adaptivePresentation?.StopForFinale();
         playerCombat?.ForceCancelAttack();
         playerDash?.ForceCancelDash();

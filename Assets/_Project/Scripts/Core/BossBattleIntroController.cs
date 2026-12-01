@@ -1,8 +1,12 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 
+[DefaultExecutionOrder(-100)]
 public class BossBattleIntroController : MonoBehaviour
 {
     [Header("Boss")]
@@ -28,6 +32,9 @@ public class BossBattleIntroController : MonoBehaviour
     [SerializeField]
     private CharacterSpeechBubble bossBubble;
 
+    [SerializeField]
+    private SpriteRenderer bossVisualRenderer;
+
     [Header("Player")]
     [SerializeField]
     private PlayerInput playerInput;
@@ -40,6 +47,13 @@ public class BossBattleIntroController : MonoBehaviour
     [SerializeField]
     private CharacterSpeechBubble playerBubble;
 
+    [Header("Combat HUD")]
+    [SerializeField] private PlayerHUDView playerHud;
+    [SerializeField] private BossHealthBarUI bossHealthBar;
+    private CanvasGroup playerHudGroup;
+    private CanvasGroup bossHudGroup;
+    private Health playerHealth;
+    private Health bossHealth;
 
     [Header("Fear")]
     [SerializeField]
@@ -48,10 +62,13 @@ public class BossBattleIntroController : MonoBehaviour
     [SerializeField]
     private float fearFadeDuration = 0.15f;
 
+    [SerializeField, Range(-4f, 0f)]
+    private float fearPostExposure = -2.2f;
+
     [SerializeField]
     private float[] fearWeightsByStage =
     {
-        1.00f, 0.60f, 0.30f, 0.00f, 0.00f
+        1.00f, 0.80f, 0.60f, 0.30f, 0.00f
     };
 
     [Header("World Binding Vision")]
@@ -120,6 +137,16 @@ public class BossBattleIntroController : MonoBehaviour
     [SerializeField]
     private float beforeExecutionDelay = 0.3f;
 
+    [Header("First Encounter Opening")]
+    [SerializeField, Min(0f)] private float sceneRevealDuration = 0.8f;
+    [SerializeField, Min(0f)] private float lonePlayerDuration = 2.5f;
+    [SerializeField, Min(0f)] private float bossRevealDuration = 3.5f;
+    [SerializeField, Min(0f)] private float bossRevealHoldDuration = 0.8f;
+    [SerializeField, Min(1f)] private float openingCharactersPerSecond = 26f;
+    [SerializeField, Range(0f, 1f)] private float bossDarknessSpreadStrength = 0.45f;
+    [SerializeField, Min(0.01f)] private float bossDarknessSpreadSoftness = 0.22f;
+    [SerializeField, Min(0.01f)] private float normalBindingSpreadDuration = 1.1f;
+
     
 
     private bool introStarted;
@@ -128,10 +155,48 @@ public class BossBattleIntroController : MonoBehaviour
     private WorldBindingVision bindingVision;
     private AfterlifeWillMessage battleStatusMessage;
     private Coroutine normalFearFade;
+    private GameObject prologueRoot;
+    private Image prologueBlack;
+    private Image captionBackdrop;
+    private TextMeshProUGUI prologueText;
+    private GameObject darknessRoot;
+    private Material darknessMaterial;
+    private static readonly int DarknessCenterId = Shader.PropertyToID("_Center");
+    private static readonly int DarknessAspectId = Shader.PropertyToID("_Aspect");
+    private static readonly int DarknessRadiusId = Shader.PropertyToID("_Radius");
+    private static readonly int DarknessSoftnessId = Shader.PropertyToID("_Softness");
+    private static readonly int DarknessStrengthId = Shader.PropertyToID("_Strength");
+    private Color bossOriginalColor;
+    private bool firstEncounterPrepared;
 
 
     private void Awake()
     {
+        if (playerHud == null)
+            playerHud = FindFirstObjectByType<PlayerHUDView>();
+        if (bossHealthBar == null)
+            bossHealthBar = FindFirstObjectByType<BossHealthBarUI>();
+
+        if (playerHud != null)
+        {
+            playerHudGroup = playerHud.GetComponent<CanvasGroup>();
+            if (playerHudGroup == null)
+                playerHudGroup = playerHud.gameObject.AddComponent<CanvasGroup>();
+        }
+        if (bossHealthBar != null)
+            bossHudGroup = bossHealthBar.GetComponent<CanvasGroup>();
+
+        HideCombatHud();
+
+        playerHealth = playerMovement != null
+            ? playerMovement.GetComponent<Health>() : null;
+        bossHealth = bossController != null
+            ? bossController.GetComponent<Health>() : null;
+        if (playerHealth != null)
+            playerHealth.OnDied += HideCombatHud;
+        if (bossHealth != null)
+            bossHealth.OnDied += HideCombatHud;
+
         if (animator != null)
         {
             animator.enabled = false;
@@ -144,6 +209,11 @@ public class BossBattleIntroController : MonoBehaviour
 
         if (fearVolume != null)
         {
+            // The runtime profile preserves the shared FirstEncounter asset.
+            if (fearVolume.profile != null &&
+                fearVolume.profile.TryGet(out ColorAdjustments colorAdjustments))
+                colorAdjustments.postExposure.Override(fearPostExposure);
+
             fearVolume.weight = 0f;
         }
 
@@ -160,6 +230,11 @@ public class BossBattleIntroController : MonoBehaviour
                 bossController
                     .GetComponent<BossSFX>();
         }
+
+        GameProgression progression = GameProgression.Instance != null
+            ? GameProgression.Instance : FindFirstObjectByType<GameProgression>();
+        if (progression != null && progression.IsFirstEncounter)
+            PrepareFirstEncounterPresentation();
     }
 
 
@@ -172,6 +247,11 @@ public class BossBattleIntroController : MonoBehaviour
     {
         playerAnimator?.ResumePresentationAnimation();
         bindingVision?.HideImmediately();
+        if (bossVisualRenderer != null && firstEncounterPrepared)
+            bossVisualRenderer.color = bossOriginalColor;
+        if (prologueRoot != null)
+            Destroy(prologueRoot);
+        ClearBossDarknessSpread();
         if (normalFearFade != null)
             StopCoroutine(normalFearFade);
         if (fearVolume != null)
@@ -180,8 +260,38 @@ public class BossBattleIntroController : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (playerHealth != null)
+            playerHealth.OnDied -= HideCombatHud;
+        if (bossHealth != null)
+            bossHealth.OnDied -= HideCombatHud;
         if (bindingVision != null)
             Destroy(bindingVision.transform.parent.gameObject);
+    }
+
+    public void HideCombatHud()
+    {
+        SetCombatHudVisible(false);
+    }
+
+    private void ShowCombatHud()
+    {
+        SetCombatHudVisible(true);
+    }
+
+    private void SetCombatHudVisible(bool visible)
+    {
+        if (playerHudGroup != null)
+        {
+            playerHudGroup.alpha = visible ? 1f : 0f;
+            playerHudGroup.blocksRaycasts = false;
+            playerHudGroup.interactable = false;
+        }
+        if (bossHudGroup != null)
+        {
+            bossHudGroup.alpha = visible ? 1f : 0f;
+            bossHudGroup.blocksRaycasts = false;
+            bossHudGroup.interactable = false;
+        }
     }
 
 
@@ -328,6 +438,8 @@ public class BossBattleIntroController : MonoBehaviour
         bossController?
             .StartBattle();
 
+        ShowCombatHud();
+
 
         Debug.Log(
             "[INTRO] Normal Battle Start"
@@ -366,7 +478,7 @@ public class BossBattleIntroController : MonoBehaviour
         }
 
         float targetWeight = Mathf.Clamp01(fearWeightsByStage[stage]);
-        if (stage == 1 || stage == 2)
+        if (targetWeight > 0f)
             normalFearFade = StartCoroutine(
                 FadeNormalFearVolume(targetWeight));
         else
@@ -375,19 +487,22 @@ public class BossBattleIntroController : MonoBehaviour
 
     private IEnumerator FadeNormalFearVolume(float targetWeight)
     {
+        CreateBossDarknessSpread();
         float startWeight = fearVolume.weight;
         float elapsed = 0f;
-        float duration = Mathf.Max(0.01f, visionEntryDuration);
+        float duration = Mathf.Max(0.01f, normalBindingSpreadDuration);
         while (elapsed < duration)
         {
             elapsed += Time.unscaledDeltaTime;
+            float reveal = Mathf.SmoothStep(0f, 1f, elapsed / duration);
             fearVolume.weight = Mathf.Lerp(
-                startWeight, targetWeight,
-                Mathf.SmoothStep(0f, 1f, elapsed / duration));
+                startWeight, targetWeight, reveal);
+            UpdateBossDarknessSpread(reveal, targetWeight);
             yield return null;
         }
 
         fearVolume.weight = targetWeight;
+        ClearBossDarknessSpread();
         normalFearFade = null;
     }
 
@@ -409,103 +524,338 @@ public class BossBattleIntroController : MonoBehaviour
     // First Encounter
     // =====================================
 
-    private IEnumerator FirstEncounterRoutine()
+    private void PrepareFirstEncounterPresentation()
     {
-        Debug.Log(
-            "[FIRST ENCOUNTER] Start"
-        );
+        if (firstEncounterPrepared)
+            return;
 
-        yield return new WaitForSeconds(
-            initialHoldDuration
-        );
+        if (bossVisualRenderer == null && bossController != null)
+            bossVisualRenderer = bossController.GetComponentInChildren<SpriteRenderer>(true);
 
-
-        // 1. 처음에는 별것 아닌 것처럼 보임
-        if (playerBubble != null)
+        if (bossVisualRenderer != null)
         {
-            yield return playerBubble
-                .ShowForSeconds(
-                    "생각보다… 평범한데?",
-                    firstLineDuration
-                );
+            bossOriginalColor = bossVisualRenderer.color;
+            Color hidden = bossOriginalColor;
+            hidden.a = 0f;
+            bossVisualRenderer.color = hidden;
+        }
+        else
+        {
+            Debug.LogWarning("[FIRST ENCOUNTER] Boss Visual SpriteRenderer is missing.");
         }
 
+        CreatePrologueCanvas();
+        firstEncounterPrepared = true;
+    }
 
-        yield return new WaitForSeconds(
-            beforeReadyDelay
-        );
+    private void CreatePrologueCanvas()
+    {
+        prologueRoot = new GameObject("FirstEncounterPrologue",
+            typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        prologueRoot.layer = 5;
+        Canvas canvas = prologueRoot.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = 500;
+        CanvasScaler scaler = prologueRoot.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
 
+        GameObject black = new GameObject("Black", typeof(RectTransform),
+            typeof(CanvasRenderer), typeof(Image));
+        black.layer = 5;
+        black.transform.SetParent(prologueRoot.transform, false);
+        RectTransform blackRect = (RectTransform)black.transform;
+        blackRect.anchorMin = Vector2.zero;
+        blackRect.anchorMax = Vector2.one;
+        blackRect.offsetMin = Vector2.zero;
+        blackRect.offsetMax = Vector2.zero;
+        prologueBlack = black.GetComponent<Image>();
+        prologueBlack.color = Color.black;
+        prologueBlack.raycastTarget = false;
 
-        // 2. 보스가 칼을 뽑음
-        PlayReady();
+        GameObject backdrop = new GameObject("GatewayCaptionBackdrop",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        backdrop.layer = 5;
+        backdrop.transform.SetParent(prologueRoot.transform, false);
+        RectTransform backdropRect = (RectTransform)backdrop.transform;
+        backdropRect.anchorMin = new Vector2(0.5f, 0.5f);
+        backdropRect.anchorMax = backdropRect.anchorMin;
+        backdropRect.anchoredPosition = new Vector2(0f, 125f);
+        backdropRect.sizeDelta = new Vector2(760f, 130f);
+        captionBackdrop = backdrop.GetComponent<Image>();
+        captionBackdrop.color = new Color(0f, 0f, 0f, 0f);
+        captionBackdrop.raycastTarget = false;
+        backdrop.SetActive(false);
 
+        GameObject textObject = new GameObject("OpeningText", typeof(RectTransform),
+            typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        textObject.layer = 5;
+        textObject.transform.SetParent(prologueRoot.transform, false);
+        RectTransform textRect = (RectTransform)textObject.transform;
+        textRect.anchorMin = new Vector2(0.5f, 0.5f);
+        textRect.anchorMax = textRect.anchorMin;
+        textRect.sizeDelta = new Vector2(1650f, 500f);
+        prologueText = textObject.GetComponent<TextMeshProUGUI>();
+        prologueText.font = playerBubble != null && playerBubble.DialogueText != null
+            ? playerBubble.DialogueText.font : TMP_Settings.defaultFontAsset;
+        prologueText.fontSize = 48f;
+        prologueText.enableAutoSizing = false;
+        prologueText.alignment = TextAlignmentOptions.Center;
+        prologueText.color = new Color(0.92f, 0.92f, 0.92f, 0f);
+        prologueText.raycastTarget = false;
+    }
 
-        // 3. Animation Event로
-        // Fear가 실행될 때까지 대기
+    private IEnumerator ShowOpeningText(
+        string line, float fadeIn, float hold, float fadeOut,
+        float fontSize = 48f, bool gatewayCaption = false)
+    {
+        if (prologueText == null)
+            yield break;
+
+        prologueText.fontSize = fontSize;
+        ((RectTransform)prologueText.transform).anchoredPosition =
+            gatewayCaption ? new Vector2(0f, 125f) : Vector2.zero;
+        if (captionBackdrop != null)
+            captionBackdrop.gameObject.SetActive(gatewayCaption);
+        prologueText.text = line;
+        prologueText.maxVisibleCharacters = 0;
+        SetOpeningAlpha(0f);
+        prologueText.ForceMeshUpdate();
+        yield return TypeOpeningText(fadeIn);
+        yield return new WaitForSecondsRealtime(Mathf.Max(0f, hold));
+        yield return FadeOpeningText(1f, 0f, fadeOut);
+        prologueText.text = string.Empty;
+        if (captionBackdrop != null)
+            captionBackdrop.gameObject.SetActive(false);
+    }
+
+    private IEnumerator TypeOpeningText(float fadeIn)
+    {
+        int characterCount = prologueText.textInfo.characterCount;
+        float speed = Mathf.Max(1f, openingCharactersPerSecond);
+        float duration = Mathf.Max(0.01f,
+            Mathf.Max(fadeIn, characterCount / speed));
         float elapsed = 0f;
-
-        while (!fearTriggered &&
-               elapsed <
-               readyDuration + 0.5f)
+        while (elapsed < duration)
         {
-            elapsed +=
-                Time.deltaTime;
-
+            elapsed += Time.unscaledDeltaTime;
+            prologueText.maxVisibleCharacters = Mathf.Min(characterCount,
+                Mathf.FloorToInt(elapsed * speed));
+            SetOpeningAlpha(Mathf.SmoothStep(0f, 1f,
+                elapsed / Mathf.Max(0.01f, Mathf.Min(fadeIn, 0.4f))));
             yield return null;
         }
 
+        prologueText.maxVisibleCharacters = int.MaxValue;
+        SetOpeningAlpha(1f);
+    }
 
-        // Animation Event 누락 방지
+    private void SetOpeningAlpha(float alpha)
+    {
+        Color textColor = prologueText.color;
+        textColor.a = alpha;
+        prologueText.color = textColor;
+        if (captionBackdrop != null && captionBackdrop.gameObject.activeSelf)
+            captionBackdrop.color = new Color(0f, 0f, 0f, 0.44f * alpha);
+    }
+
+    private IEnumerator FadeOpeningText(float from, float to, float duration)
+    {
+        float elapsed = 0f;
+        duration = Mathf.Max(0.01f, duration);
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            SetOpeningAlpha(Mathf.Lerp(from, to,
+                Mathf.SmoothStep(0f, 1f, elapsed / duration)));
+            yield return null;
+        }
+
+        SetOpeningAlpha(to);
+    }
+
+    private IEnumerator FadeOpeningBlack(float duration)
+    {
+        if (prologueBlack == null)
+            yield break;
+
+        float elapsed = 0f;
+        duration = Mathf.Max(0.01f, duration);
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            prologueBlack.color = new Color(0f, 0f, 0f,
+                1f - Mathf.SmoothStep(0f, 1f, elapsed / duration));
+            yield return null;
+        }
+
+        prologueBlack.color = new Color(0f, 0f, 0f, 0f);
+    }
+
+    private void CreateBossDarknessSpread()
+    {
+        if (darknessRoot != null)
+            return;
+        if (bossVisualRenderer == null && bossController != null)
+            bossVisualRenderer = bossController.GetComponentInChildren<SpriteRenderer>(true);
+        if (bossVisualRenderer == null)
+        {
+            Debug.LogWarning("[Fear] Boss Visual SpriteRenderer is missing.");
+            return;
+        }
+
+        Shader shader = Resources.Load<Shader>("WorldBindingVignette");
+        if (shader == null || !shader.isSupported)
+        {
+            Debug.LogWarning("[Fear] Darkness spread shader is unavailable.");
+            return;
+        }
+
+        darknessRoot = new GameObject("BossDarknessSpread",
+            typeof(RectTransform), typeof(Canvas));
+        darknessRoot.layer = 5;
+        Canvas canvas = darknessRoot.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = -101;
+
+        GameObject graphic = new GameObject("Darkness",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        graphic.layer = 5;
+        graphic.transform.SetParent(darknessRoot.transform, false);
+        RectTransform rect = (RectTransform)graphic.transform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        Image image = graphic.GetComponent<Image>();
+        image.color = Color.white;
+        image.raycastTarget = false;
+
+        darknessMaterial = new Material(shader);
+        darknessMaterial.SetFloat("_Invert", 1f);
+        darknessMaterial.SetColor("_VignetteColor", Color.black);
+        darknessMaterial.SetFloat(DarknessSoftnessId, bossDarknessSpreadSoftness);
+        darknessMaterial.SetFloat(DarknessStrengthId, 0f);
+        image.material = darknessMaterial;
+    }
+
+    private void UpdateBossDarknessSpread(float reveal, float strengthScale = 1f)
+    {
+        if (darknessMaterial == null)
+            return;
+
+        Camera camera = Camera.main;
+        Vector2 center = new Vector2(0.5f, 0.5f);
+        if (camera != null && bossVisualRenderer != null)
+        {
+            Vector3 screen = camera.WorldToScreenPoint(
+                bossVisualRenderer.bounds.center);
+            if (screen.z > 0f && Screen.width > 0 && Screen.height > 0)
+                center = new Vector2(screen.x / Screen.width,
+                    screen.y / Screen.height);
+        }
+
+        float aspect = Screen.height > 0
+            ? (float)Screen.width / Screen.height : 1f;
+        float dx = Mathf.Max(center.x, 1f - center.x) * aspect;
+        float dy = Mathf.Max(center.y, 1f - center.y);
+        float outerRadius = Mathf.Sqrt(dx * dx + dy * dy) +
+            bossDarknessSpreadSoftness;
+        float fadeIn = Mathf.SmoothStep(0f, 1f,
+            Mathf.Clamp01(reveal / 0.15f));
+        float fadeOut = 1f - Mathf.SmoothStep(0f, 1f,
+            Mathf.Clamp01((reveal - 0.65f) / 0.35f));
+
+        darknessMaterial.SetVector(DarknessCenterId,
+            new Vector4(center.x, center.y, 0f, 0f));
+        darknessMaterial.SetFloat(DarknessAspectId, aspect);
+        darknessMaterial.SetFloat(DarknessRadiusId,
+            Mathf.Lerp(0f, outerRadius, reveal));
+        darknessMaterial.SetFloat(DarknessStrengthId,
+            bossDarknessSpreadStrength * strengthScale * fadeIn * fadeOut);
+    }
+
+    private void ClearBossDarknessSpread()
+    {
+        if (darknessRoot != null)
+        {
+            Destroy(darknessRoot);
+            darknessRoot = null;
+        }
+        if (darknessMaterial != null)
+        {
+            Destroy(darknessMaterial);
+            darknessMaterial = null;
+        }
+    }
+
+    private IEnumerator RevealBossAndFear()
+    {
+        CreateBossDarknessSpread();
+        float elapsed = 0f;
+        float duration = Mathf.Max(0.01f, bossRevealDuration);
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float reveal = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            if (bossVisualRenderer != null)
+            {
+                Color color = bossOriginalColor;
+                color.a *= reveal;
+                bossVisualRenderer.color = color;
+            }
+            if (fearVolume != null)
+                fearVolume.weight = reveal;
+            UpdateBossDarknessSpread(reveal);
+            yield return null;
+        }
+
+        if (bossVisualRenderer != null)
+            bossVisualRenderer.color = bossOriginalColor;
+        if (fearVolume != null)
+            fearVolume.weight = 1f;
+        ClearBossDarknessSpread();
+    }
+
+    private IEnumerator FirstEncounterRoutine()
+    {
+        if (!firstEncounterPrepared)
+            PrepareFirstEncounterPresentation();
+
+        yield return ShowOpeningText(
+            "운명은 따르는 자를 이끌고,\n거스르는 자를 끌고 간다.\n\n<size=55%>— 세네카, 『도덕 서간』 제107편</size>",
+            1.1f, 2f, 0.8f);
+        yield return ShowOpeningText(
+            "세상에는 거스를 수 없는 흐름이 있었다.\n\n그 끝에 닿은 자조차, 끝내 벗어나지 못했다.",
+            1f, 2f, 0.8f);
+        yield return new WaitForSecondsRealtime(1.5f);
+        yield return ShowOpeningText("그럼에도,", 0.8f, 0.9f, 0.6f);
+        yield return ShowOpeningText(
+            "누군가는 끝을 향해 나아간다.", 1.3f, 2.3f, 1f, 72f);
+
+        yield return FadeOpeningBlack(sceneRevealDuration);
+        yield return ShowOpeningText(
+            "「최후의 관문」", 0.5f,
+            Mathf.Max(0f, lonePlayerDuration - 1f), 0.5f, 54f, true);
+        if (prologueRoot != null)
+        {
+            Destroy(prologueRoot);
+            prologueRoot = null;
+        }
+
+        yield return RevealBossAndFear();
+        yield return new WaitForSecondsRealtime(bossRevealHoldDuration);
+        PlayReady();
+        yield return new WaitForSeconds(readyDuration);
         if (!fearTriggered)
         {
-            Debug.LogWarning(
-                "[FIRST ENCOUNTER] " +
-                "Fear Animation Event missing."
-            );
-
+            Debug.LogWarning("[FIRST ENCOUNTER] Fear Animation Event missing.");
             TriggerFearMoment();
         }
+        yield return new WaitForSeconds(beforeExecutionDelay);
 
-
-        yield return new WaitForSeconds(
-            afterFearDelay
-        );
-
-
-        // 4. 구속이 발동한 뒤의 독백
-        if (playerBubble != null)
-        {
-            yield return playerBubble
-                .ShowForSeconds(
-                    "…어째서 몸이 움직이지 않는 거지?",
-                    breathLineDuration
-                );
-        }
-
-
-        yield return new WaitForSeconds(
-            0.1f
-        );
-
-
-        if (playerBubble != null)
-        {
-            yield return playerBubble
-                .ShowForSeconds(
-                    "움직여… 내 몸이잖아.",
-                    cannotBreatheLineDuration
-                );
-        }
-
-
-        Debug.Log(
-            "[FIRST ENCOUNTER] " +
-            "Fear Dialogue Complete"
-        );
-
-        yield return new WaitForSeconds(
-            beforeExecutionDelay
-        );
 
         // =====================================
         // Execution
@@ -548,8 +898,7 @@ public class BossBattleIntroController : MonoBehaviour
             animator.speed = 1f;
         }
 
-        bossSFX?
-            .PlayStart();
+        bossSFX?.PlayStart();
 
         bossAnimator?
             .PlayReady();
@@ -583,7 +932,8 @@ public class BossBattleIntroController : MonoBehaviour
             "[FIRST ENCOUNTER] Fear"
         );
 
-        if (fearVolume != null)
+        // The opening reveal normally completed this fade before Ready.
+        if (fearVolume != null && fearVolume.weight < 1f)
         {
             StartCoroutine(
                 FadeFearVolume()
@@ -616,7 +966,7 @@ public class BossBattleIntroController : MonoBehaviour
                 status = "세계의 구속\n공격 능력이 회복되었습니다.\n최대 체력 제한 · 시야 제한";
                 break;
             case 3:
-                status = "세계의 구속\n시야에 대한 구속이 해제되었습니다.\n최대 체력 제한";
+                status = "세계의 구속\n시야를 가리던 어둠이 대부분 걷혔습니다.\n최대 체력 제한";
                 break;
             case 4:
                 status = "세계의 구속 해제\n본래의 능력이 모두 회복되었습니다.\n모든 구속 효과 해제";

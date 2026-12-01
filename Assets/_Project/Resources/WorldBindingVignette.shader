@@ -8,6 +8,7 @@ Shader "UI/WorldBindingVignette"
         _Radius ("Clear Radius", Range(0, 2)) = 0.5
         _Softness ("Edge Softness", Range(0.001, 2)) = 0.5
         _Strength ("Strength", Range(0, 1)) = 0
+        _Invert ("Darken Inside Radius", Float) = 0
     }
 
     SubShader
@@ -43,6 +44,7 @@ Shader "UI/WorldBindingVignette"
             float _Radius;
             float _Softness;
             float _Strength;
+            float _Invert;
 
             v2f vert(appdata input)
             {
@@ -60,6 +62,7 @@ Shader "UI/WorldBindingVignette"
                 float distanceFromCenter = length(offset);
                 float edge = smoothstep(_Radius,
                     _Radius + max(_Softness, 0.001), distanceFromCenter);
+                edge = lerp(edge, 1.0 - edge, saturate(_Invert));
                 return fixed4(_VignetteColor.rgb,
                     saturate(edge * _Strength * _VignetteColor.a));
             }

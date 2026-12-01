@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class AfterlifeGrowthUI : MonoBehaviour
@@ -53,6 +55,11 @@ public class AfterlifeGrowthUI : MonoBehaviour
 
     private PlayerMovement playerMovement;
     private PlayerAnimator playerAnimator;
+    private PlayerInput playerInput;
+    private Health playerHealth;
+    private Coroutine upgradeSequence;
+    private bool upgradeSequenceActive;
+    private bool restorePlayerInput;
 
     private Transform playerTransform;
 
@@ -99,13 +106,17 @@ public class AfterlifeGrowthUI : MonoBehaviour
 
     private void OnDisable()
     {
-        playerAnimator?.StopUpgradeAnimation();
-
-        if (IsOpen)
+        bool wasActive = IsOpen || upgradeSequenceActive;
+        if (upgradeSequence != null)
         {
-            statusPanel.SetActive(false);
-            playerMovement?.SetInputLocked(false);
+            StopCoroutine(upgradeSequence);
+            upgradeSequence = null;
         }
+        statusPanel?.SetActive(false);
+        if (wasActive)
+            FinishGrowth();
+        else
+            playerAnimator?.StopUpgradeAnimation();
     }
 
     private void LateUpdate()
@@ -137,6 +148,9 @@ public class AfterlifeGrowthUI : MonoBehaviour
     public void Open(
         PlayerMovement movement)
     {
+        if (IsOpen || upgradeSequenceActive)
+            return;
+
         progression =
             GameProgression.Instance;
 
@@ -157,6 +171,12 @@ public class AfterlifeGrowthUI : MonoBehaviour
             movement;
         playerAnimator = movement != null
             ? movement.GetComponent<PlayerAnimator>()
+            : null;
+        playerInput = movement != null
+            ? movement.GetComponent<PlayerInput>()
+            : null;
+        playerHealth = movement != null
+            ? movement.GetComponent<Health>()
             : null;
 
         playerTransform =
@@ -213,7 +233,6 @@ public class AfterlifeGrowthUI : MonoBehaviour
         pendingAttack++;
 
         RefreshUI();
-        playerAnimator?.PlayUpgradeAnimation(attackUpgradeAnimationClip);
     }
 
     private void RemoveAttack()
@@ -247,7 +266,6 @@ public class AfterlifeGrowthUI : MonoBehaviour
         pendingHealth++;
 
         RefreshUI();
-        playerAnimator?.PlayUpgradeAnimation(healthUpgradeAnimationClip);
     }
 
     private void RemoveHealth()
@@ -328,23 +346,24 @@ public class AfterlifeGrowthUI : MonoBehaviour
 
     private void ConfirmAndClose()
     {
-        if (progression == null)
+        if (progression == null || !IsOpen || upgradeSequenceActive)
             return;
 
-        playerAnimator?.StopUpgradeAnimation();
+        bool upgradedAttack = false;
+        bool upgradedHealth = false;
 
         for (int i = 0;
              i < pendingAttack;
              i++)
         {
-            progression.TryUpgradeAttack();
+            upgradedAttack |= progression.TryUpgradeAttack();
         }
 
         for (int i = 0;
              i < pendingHealth;
              i++)
         {
-            progression.TryUpgradeHealth();
+            upgradedHealth |= progression.TryUpgradeHealth();
         }
 
         pendingAttack = 0;
@@ -352,13 +371,90 @@ public class AfterlifeGrowthUI : MonoBehaviour
 
         statusPanel?.SetActive(false);
 
-        playerMovement?
-            .SetInputLocked(false);
-
         Debug.Log(
             "[Afterlife Growth] Closed"
         );
 
-        OnGrowthClosed?.Invoke();
+        if (upgradedAttack &&
+            (attackUpgradeAnimationClip == null || attackUpgradeAnimationClip.length <= 0f))
+            Debug.LogWarning("[Afterlife Growth] Attack Upgrade AnimationClip is missing or empty.");
+        if (upgradedHealth &&
+            (healthUpgradeAnimationClip == null || healthUpgradeAnimationClip.length <= 0f))
+            Debug.LogWarning("[Afterlife Growth] Health Upgrade AnimationClip is missing or empty.");
+
+        bool playAttack = upgradedAttack && attackUpgradeAnimationClip != null &&
+            attackUpgradeAnimationClip.length > 0f;
+        bool playHealth = upgradedHealth && healthUpgradeAnimationClip != null &&
+            healthUpgradeAnimationClip.length > 0f;
+        if ((playAttack || playHealth) && playerAnimator == null)
+        {
+            Debug.LogWarning("[Afterlife Growth] PlayerAnimator is missing.");
+            playAttack = false;
+            playHealth = false;
+        }
+
+        if (!playAttack && !playHealth)
+        {
+            FinishGrowth();
+            return;
+        }
+
+        if (playerInput != null && playerInput.inputIsActive)
+        {
+            playerInput.DeactivateInput();
+            restorePlayerInput = true;
+        }
+
+        upgradeSequenceActive = true;
+        upgradeSequence = StartCoroutine(PlayUpgradeSequence(playAttack, playHealth));
+    }
+
+    private IEnumerator PlayUpgradeSequence(bool playAttack, bool playHealth)
+    {
+        if (playAttack)
+            yield return PlayUpgradeClip(attackUpgradeAnimationClip);
+        if (playHealth && (playerHealth == null || !playerHealth.IsDead))
+            yield return PlayUpgradeClip(healthUpgradeAnimationClip);
+
+        upgradeSequence = null;
+        FinishGrowth();
+    }
+
+    private IEnumerator PlayUpgradeClip(AnimationClip clip)
+    {
+        if (playerAnimator == null ||
+            (playerHealth != null && playerHealth.IsDead))
+            yield break;
+
+        playerAnimator.PlayUpgradeAnimation(clip);
+        if (!playerAnimator.IsUpgradeAnimationPlaying)
+        {
+            Debug.LogWarning("[Afterlife Growth] Upgrade animation could not start.");
+            yield break;
+        }
+        while (playerAnimator != null &&
+               playerAnimator.IsUpgradeAnimationPlaying &&
+               (playerHealth == null || !playerHealth.IsDead))
+        {
+            yield return null;
+        }
+    }
+
+    private void FinishGrowth()
+    {
+        upgradeSequenceActive = false;
+        playerAnimator?.StopUpgradeAnimation();
+
+        bool playerDead = playerHealth != null && playerHealth.IsDead;
+        if (!playerDead && restorePlayerInput && playerInput != null &&
+            playerInput.isActiveAndEnabled)
+            playerInput.ActivateInput();
+        restorePlayerInput = false;
+
+        if (!playerDead)
+        {
+            playerMovement?.SetInputLocked(false);
+            OnGrowthClosed?.Invoke();
+        }
     }
 }

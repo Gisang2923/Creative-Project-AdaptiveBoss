@@ -27,6 +27,8 @@ public class AfterlifeDialogueController : MonoBehaviour
 
     private bool isTyping;
     private bool isOpen;
+    private bool manualMonologue;
+    private TextMeshProUGUI continuePrompt;
 
     private int openedFrame;
 
@@ -45,7 +47,7 @@ public class AfterlifeDialogueController : MonoBehaviour
 
     private void Update()
     {
-        if (!isOpen)
+        if (!isOpen || manualMonologue)
             return;
 
         if (Time.frameCount <= openedFrame)
@@ -93,6 +95,97 @@ public class AfterlifeDialogueController : MonoBehaviour
             .SetActive(true);
 
         ShowCurrentLine();
+    }
+
+    public IEnumerator PlayManualMonologue(string speakerName, string[] lines)
+    {
+        if (isOpen || lines == null || lines.Length == 0 || dialogueText == null)
+            yield break;
+
+        isOpen = true;
+        manualMonologue = true;
+        if (speakerText != null)
+            speakerText.text = speakerName;
+        dialoguePanel?.SetActive(true);
+        CreateContinuePrompt();
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (continuePrompt != null)
+                continuePrompt.gameObject.SetActive(false);
+            dialogueText.text = lines[i];
+            dialogueText.maxVisibleCharacters = 0;
+            dialogueText.ForceMeshUpdate();
+            int characterCount = dialogueText.textInfo.characterCount;
+            float visibleCharacters = 0f;
+            while (dialogueText.maxVisibleCharacters < characterCount)
+            {
+                if (Keyboard.current != null &&
+                    Keyboard.current.eKey.wasPressedThisFrame)
+                    break;
+
+                visibleCharacters += Time.unscaledDeltaTime *
+                    Mathf.Max(1f, charactersPerSecond);
+                dialogueText.maxVisibleCharacters = Mathf.Min(
+                    characterCount, Mathf.FloorToInt(visibleCharacters));
+                yield return null;
+            }
+
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+            if (continuePrompt != null)
+                continuePrompt.gameObject.SetActive(true);
+
+            // One key press reveals a line; a later press advances it.
+            yield return null;
+            while (Keyboard.current == null ||
+                   !Keyboard.current.eKey.wasPressedThisFrame)
+                yield return null;
+        }
+
+        CloseManualMonologue();
+    }
+
+    private void CreateContinuePrompt()
+    {
+        if (dialoguePanel == null || continuePrompt != null)
+            return;
+
+        GameObject prompt = new GameObject("FirstArrivalContinuePrompt",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        prompt.layer = 5;
+        prompt.transform.SetParent(dialoguePanel.transform, false);
+        RectTransform rect = (RectTransform)prompt.transform;
+        rect.anchorMin = new Vector2(1f, 0f);
+        rect.anchorMax = rect.anchorMin;
+        rect.pivot = new Vector2(1f, 0f);
+        rect.anchoredPosition = new Vector2(-56f, 26f);
+        rect.sizeDelta = new Vector2(240f, 44f);
+        continuePrompt = prompt.GetComponent<TextMeshProUGUI>();
+        continuePrompt.font = dialogueText.font;
+        continuePrompt.fontSize = 25f;
+        continuePrompt.alignment = TextAlignmentOptions.Right;
+        continuePrompt.color = new Color(0.85f, 0.85f, 0.85f, 0.9f);
+        continuePrompt.raycastTarget = false;
+        continuePrompt.text = "Press E";
+        prompt.SetActive(false);
+    }
+
+    public void CloseManualMonologue()
+    {
+        if (!manualMonologue)
+            return;
+
+        manualMonologue = false;
+        isOpen = false;
+        if (dialogueText != null)
+        {
+            dialogueText.text = string.Empty;
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+        }
+        if (continuePrompt != null)
+            Destroy(continuePrompt.gameObject);
+        continuePrompt = null;
+        dialoguePanel?.SetActive(false);
     }
 
     private void Advance()

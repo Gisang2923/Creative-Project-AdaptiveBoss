@@ -61,6 +61,8 @@ public class GameProgression : MonoBehaviour
     private bool act2AdaptiveBehaviorExperiencedThisRun = false;
     [SerializeField]
     private bool afterlifeNpcMet = false;
+    [SerializeField]
+    private bool firstAfterlifeMonologueShown = false;
     public int PendingGrowthPoints =>
         pendingGrowthPoints;
     public GamePhase CurrentPhase =>
@@ -110,6 +112,12 @@ public class GameProgression : MonoBehaviour
 
     public bool HasMetAfterlifeNpc =>
         afterlifeNpcMet;
+
+    public bool ShouldPlayFirstAfterlifeMonologue =>
+        currentPhase == GamePhase.Act1 &&
+        defeatCount == 1 &&
+        !afterlifeNpcMet &&
+        !firstAfterlifeMonologueShown;
 
     public bool IsCompleted =>
         currentPhase ==
@@ -391,6 +399,11 @@ public class GameProgression : MonoBehaviour
     {
         afterlifeNpcMet = true;
     }
+
+    public void MarkFirstAfterlifeMonologueShown()
+    {
+        firstAfterlifeMonologueShown = true;
+    }
     private bool CanSpendPoint()
     {
         return growthPoints > 0 && StatsUpgradeUnlocked;
@@ -468,6 +481,7 @@ public class GameProgression : MonoBehaviour
         act2TruthDialogueShown = false;
         act2AdaptiveBehaviorExperiencedThisRun = false;
         afterlifeNpcMet = false;
+        firstAfterlifeMonologueShown = false;
 
         NotifyChanged();
         OnPhaseChanged?.Invoke(currentPhase);

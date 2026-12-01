@@ -22,6 +22,13 @@ public sealed class BossHealthBarUI : MonoBehaviour
 
     private void Start()
     {
+        if (healthFill != null)
+        {
+            healthFill.type = Image.Type.Filled;
+            healthFill.fillMethod = Image.FillMethod.Horizontal;
+            healthFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        }
+
         if (bossHealth == null)
         {
             BossDamageReceiver boss = FindFirstObjectByType<BossDamageReceiver>();
@@ -51,8 +58,8 @@ public sealed class BossHealthBarUI : MonoBehaviour
             bossNameText.text = hiddenName;
         }
 
-        if (canvasGroup != null)
-            canvasGroup.alpha = bossHealth != null && bossHealth.IsDead ? 0f : 1f;
+        if (canvasGroup != null && bossHealth != null && bossHealth.IsDead)
+            canvasGroup.alpha = 0f;
     }
 
     private void UpdateHealthBar(int currentHealth, int maxHealth)

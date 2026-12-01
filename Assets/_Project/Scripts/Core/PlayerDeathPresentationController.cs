@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class PlayerDeathPresentationController
@@ -43,6 +44,19 @@ public class PlayerDeathPresentationController
     [SerializeField]
     private CanvasGroup deathTextGroup;
 
+    [Header("Retry Choice Text")]
+    [SerializeField]
+    private Vector2 retryTextAnchoredPosition = new Vector2(0f, -320f);
+
+    [SerializeField, Min(1f)]
+    private float retryTextFontSize = 38f;
+
+    [SerializeField, Min(1f)]
+    private float retryTextWidth = 900f;
+
+    [SerializeField, Min(1f)]
+    private float retryCharactersPerSecond = 45f;
+
 
     [Header("Timing")]
     [SerializeField]
@@ -69,6 +83,9 @@ public class PlayerDeathPresentationController
     private float finalHoldDuration =
         0.45f;
 
+    [SerializeField, Min(0f)]
+    private float retryConfirmationDuration = 1.2f;
+
 
     [Header("Silhouette")]
     [SerializeField]
@@ -85,6 +102,7 @@ public class PlayerDeathPresentationController
     private Camera targetCamera;
 
     private bool isPlaying;
+    private TMP_Text retryText;
 
 
     private void Awake()
@@ -126,10 +144,7 @@ public class PlayerDeathPresentationController
                 "[Death Presentation] " +
                 "Source SpriteRenderer missing."
             );
-
-            GameFlowController.Instance?
-                .CompletePlayerDeathPresentation();
-
+            StartCoroutine(PresentationWithoutSpriteRoutine());
             return;
         }
 
@@ -161,10 +176,7 @@ public class PlayerDeathPresentationController
                 "[Death Presentation] " +
                 "Player SpriteRenderer has no sprite."
             );
-
-            GameFlowController.Instance?
-                .CompletePlayerDeathPresentation();
-
+            yield return PresentationWithoutSpriteRoutine();
             yield break;
         }
 
@@ -205,7 +217,7 @@ public class PlayerDeathPresentationController
         if (deathText != null)
         {
             deathText.text =
-                "사망하였습니다";
+                "사망하였습니다.";
         }
 
 
@@ -419,12 +431,102 @@ public class PlayerDeathPresentationController
         );
 
 
-        // AfterLife에서 멈추는 상황 방지
+        yield return AwaitRetryChoice();
+    }
+
+    private IEnumerator PresentationWithoutSpriteRoutine()
+    {
+        isPlaying = true;
+        if (deathText != null)
+            deathText.text = "사망하였습니다.";
+
+        yield return FadeCanvasGroup(
+            blackOverlay, 0f, 1f, blackFadeDuration);
+        yield return FadeCanvasGroup(
+            deathTextGroup, 0f, 1f, textFadeDuration);
+        yield return WaitRealtime(finalHoldDuration);
+        yield return AwaitRetryChoice();
+    }
+
+    private IEnumerator AwaitRetryChoice()
+    {
+        EnsureRetryText();
+        yield return TypeRetryText(
+            "다시 나아가겠습니까?\n[E] 다시 나아간다", true);
+
+        // The key that opened this prompt cannot also confirm it.
+        yield return null;
+        while (Keyboard.current == null ||
+               !Keyboard.current.eKey.wasPressedThisFrame)
+            yield return null;
+
+        yield return TypeRetryText(
+            "당신은 다시 나아갈 의지를 다졌다.", false);
+
+        yield return WaitRealtime(retryConfirmationDuration);
         Time.timeScale = 1f;
-
-
         GameFlowController.Instance?
             .CompletePlayerDeathPresentation();
+    }
+
+    private IEnumerator TypeRetryText(string message, bool canSkip)
+    {
+        if (retryText == null)
+            yield break;
+
+        // Keep the two intended lines in place while revealing characters.
+        retryText.maxVisibleCharacters = 0;
+        retryText.text = message;
+        retryText.ForceMeshUpdate();
+
+        int characterCount = retryText.textInfo.characterCount;
+        float charactersToShow = 0f;
+        while (retryText.maxVisibleCharacters < characterCount)
+        {
+            if (canSkip && Keyboard.current != null &&
+                Keyboard.current.eKey.wasPressedThisFrame)
+                break;
+
+            charactersToShow += Time.unscaledDeltaTime *
+                Mathf.Max(1f, retryCharactersPerSecond);
+            retryText.maxVisibleCharacters =
+                Mathf.Min(characterCount, Mathf.FloorToInt(charactersToShow));
+            yield return null;
+        }
+
+        retryText.maxVisibleCharacters = int.MaxValue;
+    }
+
+    private void EnsureRetryText()
+    {
+        if (retryText != null || deathText == null)
+            return;
+
+        retryText = Instantiate(deathText, deathText.transform.parent);
+        retryText.name = "RetryChoiceText";
+        retryText.text = string.Empty;
+        retryText.color = Color.white;
+        retryText.fontSize = retryTextFontSize;
+        retryText.enableWordWrapping = false;
+        retryText.overflowMode = TextOverflowModes.Overflow;
+        retryText.useMaxVisibleDescender = false;
+        retryText.alignment = TextAlignmentOptions.Center;
+        retryText.raycastTarget = false;
+
+        RectTransform rect = retryText.rectTransform;
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = retryTextAnchoredPosition;
+        rect.sizeDelta = new Vector2(retryTextWidth, 120f);
+
+        CanvasGroup group = retryText.GetComponent<CanvasGroup>();
+        if (group != null)
+        {
+            group.alpha = 1f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+        }
     }
 
 
