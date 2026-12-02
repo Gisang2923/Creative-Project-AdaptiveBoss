@@ -1,0 +1,123 @@
+{
+  "project": "THE LAST OATH",
+  "format": "independent transparent RGBA PNG (no baked-in text)",
+  "repository": "https://github.com/Gisang2923/Creative-Project-AdaptiveBoss",
+  "reference_branch": "feature/presentation",
+  "reference_code": [
+    "Assets/_Project/Scripts/UI/PlayerHUDView.cs",
+    "Assets/_Project/Scripts/UI/BossHealthBarUI.cs",
+    "Assets/_Project/Scripts/Player/PlayerHeal.cs",
+    "Assets/_Project/Scripts/Player/PlayerPrecisionStack.cs",
+    "Assets/_Project/Scenes/BossBattle.unity",
+    "AGENTS.md"
+  ],
+  "assets": {
+    "Player/HUD_OathEmblem.png": {
+      "pixels": [
+        416,
+        561
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.279,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Player/HUD_HPFrame.png": {
+      "pixels": [
+        1113,
+        175
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.399,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Player/HUD_HPFill.png": {
+      "pixels": [
+        1022,
+        81
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.473,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Player/HUD_HealSegment_On.png": {
+      "pixels": [
+        357,
+        96
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.501,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Player/HUD_HealSegment_Off.png": {
+      "pixels": [
+        358,
+        97
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.518,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Player/HUD_Precision_Empty.png": {
+      "pixels": [
+        297,
+        305
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.344,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Player/HUD_Precision_On.png": {
+      "pixels": [
+        297,
+        304
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.345,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Player/HUD_Precision_Max.png": {
+      "pixels": [
+        291,
+        306
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.347,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Player/HUD_Precision_Locked.png": {
+      "pixels": [
+        295,
+        305
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.353,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Boss/HUD_BossHPFrame.png": {
+      "pixels": [
+        1670,
+        155
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.166,
+      "source": "original AI-generated gothic HUD artwork"
+    },
+    "Boss/HUD_BossHPFill.png": {
+      "pixels": [
+        1542,
+        74
+      ],
+      "alpha": true,
+      "opaque_pixel_fraction": 0.449,
+      "source": "original AI-generated gothic HUD artwork"
+    }
+  },
+  "notes": [
+    "Player heal has 3 slots. Use On sprite for i < RemainingHealCount and Off for used charges; no change to heal mechanics.",
+    "Precision uses 5 sprites. Max is crimson, use for 5/5 ready state; preserve existing precision gain/consume and enable/disable mechanics.",
+    "Boss name is not baked in. Preserve existing TMP text and ??? -> 종결 logic.",
+    "Frames and Fill strips are separate PNGs. Place red Image Fill over recessed track; frames must not scale according to health.",
+    "No Unity scripts, scenes, prefabs, or .meta files have been modified by this art-only package.",
+    "Unity runtime visual/functional behavior has not been tested in an Editor."
+  ]
+}

@@ -19,6 +19,14 @@ public sealed class PlayerHUDView : MonoBehaviour
     [Tooltip("Order from left to right. Create five slots for Precision Stack.")]
     [SerializeField] private Image[] precisionSlots;
 
+    [Header("Gothic HUD Sprites")]
+    [SerializeField] private Sprite healOnSprite;
+    [SerializeField] private Sprite healOffSprite;
+    [SerializeField] private Sprite precisionEmptySprite;
+    [SerializeField] private Sprite precisionOnSprite;
+    [SerializeField] private Sprite precisionMaxSprite;
+    [SerializeField] private Sprite precisionLockedSprite;
+
     [Header("Colors")]
     [SerializeField] private Color healAvailable = new Color(79f / 255f, 155f / 255f, 120f / 255f, 1f); // #4F9B78
     [SerializeField] private Color healUsed = new Color(0.196f, 0.231f, 0.263f, 1f); // #323B43
@@ -101,7 +109,18 @@ public sealed class PlayerHUDView : MonoBehaviour
         for (int i = 0; i < healSlots.Length; i++)
         {
             if (healSlots[i] != null)
-                healSlots[i].color = i < remaining ? healAvailable : healUsed;
+            {
+                Sprite sprite = i < remaining ? healOnSprite : healOffSprite;
+                if (sprite != null)
+                {
+                    healSlots[i].sprite = sprite;
+                    healSlots[i].color = Color.white;
+                }
+                else
+                {
+                    healSlots[i].color = i < remaining ? healAvailable : healUsed;
+                }
+            }
         }
     }
 
@@ -128,6 +147,17 @@ public sealed class PlayerHUDView : MonoBehaviour
             Image slot = precisionSlots[i];
             if (slot == null)
                 continue;
+            Sprite sprite = !enabled || i >= precisionStack.MaxPoints
+                ? precisionLockedSprite
+                : i < current
+                    ? (ready ? precisionMaxSprite : precisionOnSprite)
+                    : precisionEmptySprite;
+            if (sprite != null)
+            {
+                slot.sprite = sprite;
+                slot.color = Color.white;
+                continue;
+            }
             slot.color = !enabled ? precisionLocked
                 : i >= precisionStack.MaxPoints ? precisionLocked
                 : i < current ? (ready ? precisionReady : precisionFilled)

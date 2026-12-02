@@ -43,6 +43,9 @@ public class BossController : MonoBehaviour
     [SerializeField]
     private float repositionDuration = 0.4f;
 
+    [SerializeField, Min(0f)]
+    private float act2RepositionDuration = 0.22f;
+
     private BossPostAction currentPostAction;
     private BossAttack lastExecutedAttack;
     private float repositionTimer;
@@ -1144,7 +1147,7 @@ public class BossController : MonoBehaviour
                 BossPostAction.Hold;
 
             repositionTimer =
-                repositionDuration;
+                GetPostAttackRepositionDuration();
 
             return;
         }
@@ -1160,7 +1163,19 @@ public class BossController : MonoBehaviour
                 );
 
         repositionTimer =
-            repositionDuration;
+            GetPostAttackRepositionDuration();
+    }
+
+    private float GetPostAttackRepositionDuration()
+    {
+        GameProgression progression =
+            GameProgression.Instance;
+
+        return progression != null &&
+               progression.CurrentPhase ==
+                   GamePhase.Act2Adaptive
+            ? act2RepositionDuration
+            : repositionDuration;
     }
 
     // =====================================
