@@ -88,8 +88,8 @@ public static class GothicHudApplicator
         SetRect(
             content as RectTransform,
             new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(0f, 1f), new Vector2(20f, -14f),
-            new Vector2(710f, 210f)
+            new Vector2(0f, 1f), new Vector2(18f, -8f),
+            new Vector2(800f, 240f)
         );
 
         Transform emblemObject = content.Find("Emblem");
@@ -97,7 +97,7 @@ public static class GothicHudApplicator
             emblemObject as RectTransform,
             new Vector2(0f, 1f), new Vector2(0f, 1f),
             new Vector2(0f, 1f), Vector2.zero,
-            new Vector2(150f, 202f)
+            new Vector2(194f, 259f)
         );
         SetImage(emblemObject.GetComponent<Image>(), emblem, false);
         Image oldSwordMark =
@@ -109,19 +109,22 @@ public static class GothicHudApplicator
         }
 
         Transform playerTrack = content.Find("HPTrack");
+        Undo.RecordObject(content, "Layer Gothic HUD Frame");
+        playerTrack.SetAsFirstSibling();
         SetRect(
             playerTrack as RectTransform,
             new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(0f, 1f), new Vector2(139f, -33f),
-            new Vector2(560f, 88f)
+            new Vector2(0f, 1f), new Vector2(139f, -40f),
+            new Vector2(625f, 88f)
         );
-        SetImage(playerTrack.GetComponent<Image>(), playerFrame, false);
+        // The imported sprite rect is 154px tall; keep its 9-slice corners proportional at 88px.
+        SetImage(playerTrack.GetComponent<Image>(), playerFrame, false, true, 1.75f);
         Transform playerFillObject = playerTrack.Find("HPFill");
         SetRect(
             playerFillObject as RectTransform,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), Vector2.zero,
-            new Vector2(495f, 39f)
+            new Vector2(0.5f, 0.5f), new Vector2(-3f, 0f),
+            new Vector2(550f, 30f)
         );
         SetImage(playerFillObject.GetComponent<Image>(), playerFill, true);
 
@@ -132,8 +135,8 @@ public static class GothicHudApplicator
                 slot as RectTransform,
                 new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f),
-                new Vector2(159f + i * 88f, -102f),
-                new Vector2(78f, 21f)
+                new Vector2(169f + i * 100f, -138f),
+                new Vector2(92f, 25f)
             );
             SetImage(slot.GetComponent<Image>(), healOn, false);
         }
@@ -145,8 +148,8 @@ public static class GothicHudApplicator
                 slot as RectTransform,
                 new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f),
-                new Vector2(162f + i * 43f, -143f),
-                new Vector2(37f, 38f)
+                new Vector2(175f + i * 50f, -171f),
+                new Vector2(44f, 46f)
             );
             Image oldSlotImage = slot.GetComponent<Image>();
             if (oldSlotImage != null)
@@ -168,31 +171,36 @@ public static class GothicHudApplicator
         SetRect(
             bossRect,
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-            new Vector2(0.5f, 0f), new Vector2(0f, 62f),
-            new Vector2(1080f, 150f)
+            new Vector2(0.5f, 0f), new Vector2(0f, 82f),
+            new Vector2(1280f, 150f)
         );
         Transform bossTrack = bossHud.transform.Find("Track");
         SetRect(
             bossTrack as RectTransform,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
             new Vector2(0.5f, 0.5f), new Vector2(0f, -105f),
-            new Vector2(1080f, 100f)
+            new Vector2(1280f, 88f)
         );
-        SetImage(bossTrack.GetComponent<Image>(), bossFrame, false);
+        // The imported boss frame rect is 135px tall, including its center ornament.
+        SetImage(bossTrack.GetComponent<Image>(), bossFrame, false, true, 1.53f);
         Transform bossFillObject = bossTrack.Find("Fill");
         SetRect(
             bossFillObject as RectTransform,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), Vector2.zero,
-            new Vector2(980f, 47f)
+            new Vector2(0.5f, 0.5f), new Vector2(0f, -9f),
+            new Vector2(1175f, 30f)
         );
         SetImage(bossFillObject.GetComponent<Image>(), bossFill, true);
         SetRect(
             bossHud.transform.Find("BossName") as RectTransform,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0.5f, 0.5f), new Vector2(0f, -45f),
+            new Vector2(0.5f, 0.5f), new Vector2(0f, -32f),
             new Vector2(350f, 52f)
         );
+        TMPro.TMP_Text bossName =
+            bossHud.transform.Find("BossName").GetComponent<TMPro.TMP_Text>();
+        Undo.RecordObject(bossName, "Size Boss Name");
+        bossName.fontSize = 38f;
 
         Undo.CollapseUndoOperations(undoGroup);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -231,13 +239,17 @@ public static class GothicHudApplicator
     }
 
     private static void SetImage(
-        Image image, Sprite sprite, bool filled)
+        Image image, Sprite sprite, bool filled,
+        bool sliced = false, float pixelsPerUnitMultiplier = 1f)
     {
         Undo.RecordObject(image, "Set Gothic HUD Sprite");
         image.sprite = sprite;
         image.color = Color.white;
-        image.type = filled ? Image.Type.Filled : Image.Type.Simple;
-        image.preserveAspect = true;
+        image.type = filled
+            ? Image.Type.Filled
+            : sliced ? Image.Type.Sliced : Image.Type.Simple;
+        image.preserveAspect = !filled && !sliced;
+        image.pixelsPerUnitMultiplier = pixelsPerUnitMultiplier;
         image.raycastTarget = false;
         if (filled)
         {
