@@ -103,8 +103,8 @@ public class AdaptivePresentationController
                 Camera.main;
         }
 
-        bossBubble?
-            .HideImmediate();
+        bossBubble?.EnableAdaptiveBossLayout();
+        bossBubble?.HideImmediate();
     }
 
 
@@ -187,14 +187,14 @@ public class AdaptivePresentationController
         presentationRoutine =
             StartCoroutine(
                 PresentationRoutine(
-                    dialogue
+                    dialogue, context
                 )
             );
     }
 
 
     private IEnumerator PresentationRoutine(
-        string dialogue)
+        string dialogue, AdaptiveSuccessContext context)
     {
         // 기존 HitStop이 끝날 때까지 기다림
         while (Time.timeScale <= 0.01f)
@@ -228,8 +228,13 @@ public class AdaptivePresentationController
         // Boss Speech Bubble
         // =====================================
 
-        bossBubble?
-            .Show(dialogue);
+        if (bossBubble != null)
+        {
+            bossBubble.Show(dialogue);
+            Debug.Log($"[Adaptive Dialogue] Habit={context.Habit} | " +
+                $"Reaction={context.Reaction} | Timing={context.Timing} | " +
+                $"Response={context.Response} | Dialogue=\"{dialogue}\"");
+        }
         IsSpeechActive = true;
 
 

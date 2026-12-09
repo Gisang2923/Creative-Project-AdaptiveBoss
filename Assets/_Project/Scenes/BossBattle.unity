@@ -1670,7 +1670,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &341354750
 Transform:
   m_ObjectHideFlags: 0
@@ -2195,9 +2195,9 @@ MonoBehaviour:
   hitParticlesEnabled: 1
   particleCount: 16
   particleLifetime: {x: 0.2, y: 0.35}
-  particleSpeed: {x: 4, y: 7}
+  particleSpeed: {x: 8, y: 14}
   particleSize: {x: 0.06, y: 0.15}
-  particleColor: {r: 0.8627, g: 0.898, b: 0.9412, a: 1}
+  particleColor: {r: 1, g: 1, b: 1, a: 1}
   spreadAngle: 120
   particleLength: 3
   particlePositionOffset: {x: 0, y: 0}
@@ -2323,6 +2323,39 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossSFX
   audioSource: {fileID: 402595771}
+  voiceSource: {fileID: 0}
+  basicVoice:
+    clips:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    probability: 0.65
+    volume: 0.8
+  heavyVoice:
+    clips: []
+    probability: 0.65
+    volume: 0.8
+  chargeVoice:
+    clips: []
+    probability: 0.65
+    volume: 0.8
+  enhancedVoice:
+    clips: []
+    probability: 0.65
+    volume: 0.8
+  counterVoice:
+    clips: []
+    probability: 0.65
+    volume: 0.8
+  hitVoice:
+    clips: []
+    probability: 0.65
+    volume: 0.8
+  basicSlashWeapon: {fileID: 0}
+  heavySlashWeapon: {fileID: 0}
+  chargeSlashCut: {fileID: 0}
+  counterThrustWeapon: {fileID: 0}
+  jumpSlamWeapon: {fileID: 0}
   start: {fileID: 8300000, guid: 9d82c6da7b3762140ab087bb01d6f063, type: 3}
   charge: {fileID: 8300000, guid: 5a78de9a9c1e70749a8633a595d5e356, type: 3}
   heavyHit: {fileID: 8300000, guid: 3a12134df2580aa4b9fc591bc2407fdd, type: 3}
@@ -2964,7 +2997,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -1.1, z: -10}
+  m_LocalPosition: {x: 0, y: -0.3, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
