@@ -4,6 +4,7 @@ using UnityEngine;
 public class AdaptivePresentationController
     : MonoBehaviour
 {
+    public static bool IsSpeechActive { get; private set; }
     [Header("References")]
     [SerializeField]
     private BossAdaptiveDecisionSource adaptiveSource;
@@ -40,39 +41,58 @@ public class AdaptivePresentationController
     private float returnDuration = 0.25f;
 
 
-    [Header("Dialogue")]
+    [Header("Habit Dialogue")]
     [SerializeField, TextArea]
     private string chaseDialogue =
-        "또 따라오는군.";
+        "따라올 줄 알았지.";
 
     [SerializeField, TextArea]
     private string chaseCommitDialogue =
-        "끝까지 오는군.";
+        "너무 깊이 들어왔군.";
 
     [SerializeField, TextArea]
     private string retreatDialogue =
-        "또 물러나는군.";
+        "또 물러서는군.";
 
     [SerializeField, TextArea]
     private string attackDialogue =
-        "또 먼저 움직이는군.";
+        "성급하군.";
 
     [SerializeField, TextArea]
     private string counterDialogue =
-        "또 그 타이밍인가.";
+        "기다리고 있었나.";
 
     [SerializeField, TextArea]
     private string postPunishDialogue =
-        "역시 빈틈을 노리는군.";
+        "이번엔 빈틈이 없네.";
 
+    [Header("Timing Dialogue")]
+    [SerializeField, TextArea] private string lateTimingDialogue = "너무 일렀군.";
+    [SerializeField, TextArea] private string earlyTimingDialogue = "늦었네.";
+    [SerializeField, TextArea] private string readaptedTimingDialogue = "이번에는 다르지.";
+
+    [Header("Reaction Dialogue")]
+    [SerializeField, TextArea] private string reactionAttackDialogue = "그 반격도 예상했네.";
+    [SerializeField, TextArea] private string reactionApproachDialogue = "거기까지 읽었지.";
+    [SerializeField, TextArea] private string reactionStayAwayDialogue = "멀어져도 소용없네.";
+
+    [Header("Generic Dialogue")]
     [SerializeField, TextArea]
     private string genericDialogue =
-        "역시.";
+        "예상대로군.";
+    [SerializeField, TextArea] private string genericDialogue2 = "읽혔네.";
+    [SerializeField, TextArea] private string genericDialogue3 = "역시.";
 
 
     private Coroutine presentationRoutine;
     private float presentationStartCameraSize;
     private bool cameraSizeCaptured;
+    private float presentationStartTimeScale;
+    private bool timeScaleCaptured;
+    private bool backDodgeSpecialShown;
+    private bool parrySpecialShown;
+    private TimingAdaptMode lastHeavyTimingSuccess;
+    private TimingAdaptMode lastChargeTimingSuccess;
 
 
     private void Awake()
@@ -108,6 +128,19 @@ public class AdaptivePresentationController
                 -= HandleAdaptiveSuccess;
         }
 
+        if (presentationRoutine != null)
+        {
+            StopCoroutine(presentationRoutine);
+            presentationRoutine = null;
+        }
+        if (timeScaleCaptured)
+            Time.timeScale = presentationStartTimeScale;
+        timeScaleCaptured = false;
+        if (cameraSizeCaptured && targetCamera != null)
+            targetCamera.orthographicSize = presentationStartCameraSize;
+        cameraSizeCaptured = false;
+        IsSpeechActive = false;
+
         cameraFollow?
             .SetAdaptiveFocusWeight(0f);
 
@@ -133,13 +166,23 @@ public class AdaptivePresentationController
 
 
     private void HandleAdaptiveSuccess(
-        AdaptiveHabitType habit)
+        AdaptiveSuccessContext context)
     {
         if (presentationRoutine != null)
             return;
 
-        string dialogue =
-            GetDialogue(habit);
+        bool readapted = false;
+        if (context.Timing != TimingAdaptMode.None)
+        {
+            TimingAdaptMode previous = context.TimingAttack == BossAttackType.HeavySlash
+                ? lastHeavyTimingSuccess : lastChargeTimingSuccess;
+            readapted = previous != TimingAdaptMode.None && previous != context.Timing;
+            if (context.TimingAttack == BossAttackType.HeavySlash)
+                lastHeavyTimingSuccess = context.Timing;
+            else if (context.TimingAttack == BossAttackType.ChargeSlash)
+                lastChargeTimingSuccess = context.Timing;
+        }
+        string dialogue = GetDialogue(context, readapted);
 
         presentationRoutine =
             StartCoroutine(
@@ -162,6 +205,8 @@ public class AdaptivePresentationController
 
         float previousTimeScale =
             Time.timeScale;
+        presentationStartTimeScale = previousTimeScale;
+        timeScaleCaptured = true;
 
         float startCameraSize =
             targetCamera != null
@@ -185,6 +230,7 @@ public class AdaptivePresentationController
 
         bossBubble?
             .Show(dialogue);
+        IsSpeechActive = true;
 
 
         // =====================================
@@ -330,20 +376,42 @@ public class AdaptivePresentationController
 
         bossBubble?
             .Hide();
+        IsSpeechActive = false;
 
 
         Time.timeScale =
             previousTimeScale;
 
+        timeScaleCaptured = false;
         cameraSizeCaptured = false;
         presentationRoutine = null;
     }
 
 
-    private string GetDialogue(
-        AdaptiveHabitType habit)
+    private string GetDialogue(AdaptiveSuccessContext context, bool readapted)
     {
-        switch (habit)
+        if (context.Response == AdaptiveResponseAction.BackDodge &&
+            !backDodgeSpecialShown)
+        {
+            backDodgeSpecialShown = true;
+            return "너만 피할 수 있는 줄 알았나?";
+        }
+        if (context.Response == AdaptiveResponseAction.Parry && !parrySpecialShown)
+        {
+            parrySpecialShown = true;
+            return "이 타이밍쯤이었나?";
+        }
+        switch (context.Reaction)
+        {
+            case AdaptiveReactionType.Attack: return reactionAttackDialogue;
+            case AdaptiveReactionType.Approach: return reactionApproachDialogue;
+            case AdaptiveReactionType.StayAway: return reactionStayAwayDialogue;
+        }
+        if (context.Timing != TimingAdaptMode.None)
+            return readapted ? readaptedTimingDialogue :
+                context.Timing == TimingAdaptMode.Late
+                    ? lateTimingDialogue : earlyTimingDialogue;
+        switch (context.Habit)
         {
             case AdaptiveHabitType.Chase:
                 return chaseDialogue;
@@ -364,7 +432,12 @@ public class AdaptivePresentationController
                 return postPunishDialogue;
 
             default:
-                return genericDialogue;
+                switch (Random.Range(0, 3))
+                {
+                    case 0: return genericDialogue;
+                    case 1: return genericDialogue2;
+                    default: return genericDialogue3;
+                }
         }
     }
 }

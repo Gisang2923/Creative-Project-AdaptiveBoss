@@ -33,18 +33,32 @@ public enum AdaptiveResponseAction
     Neutral
 }
 
+public struct AdaptiveSuccessContext
+{
+    public AdaptiveHabitType Habit;
+    public AdaptiveResponseAction Response;
+    public AdaptiveReactionType Reaction;
+    public TimingAdaptMode Timing;
+    public BossAttackType TimingAttack;
+}
+
 public class BossAdaptiveDecisionSource : MonoBehaviour
 {
-    public event System.Action<
-            AdaptiveHabitType
-        > OnAdaptiveSuccessPresentationRequested;
+    public event System.Action<AdaptiveSuccessContext>
+        OnAdaptiveSuccessPresentationRequested;
 
         public AdaptiveHabitType CurrentFollowUpHabit =>
             followUpHabit;
 
+        public AdaptiveReactionType CurrentFollowUpReaction =>
+            followUpReaction;
+
         public void RequestAdaptiveSuccessPresentation(
             AdaptiveHabitType habit,
-            AdaptiveResponseAction response)
+            AdaptiveResponseAction response,
+            AdaptiveReactionType reaction = AdaptiveReactionType.None,
+            TimingAdaptMode timing = TimingAdaptMode.None,
+            BossAttackType timingAttack = BossAttackType.BasicSlash)
         {
             if (!adaptiveEnabled)
                 return;
@@ -70,7 +84,11 @@ public class BossAdaptiveDecisionSource : MonoBehaviour
             );
 
             OnAdaptiveSuccessPresentationRequested?
-                .Invoke(habit);
+                .Invoke(new AdaptiveSuccessContext {
+                    Habit = habit, Response = response,
+                    Reaction = reaction, Timing = timing,
+                    TimingAttack = timingAttack
+                });
         }
     private struct WeightedResponse
     {

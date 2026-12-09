@@ -10,6 +10,47 @@ public class PlayerSFX : MonoBehaviour
     private AudioSource healingSource;
     [SerializeField]
     private AudioSource precisionSource;
+    [Header("Voice Source")]
+    [SerializeField] private AudioSource voiceSource;
+    [Header("Combat Voice")]
+    [SerializeField] private CombatVoiceCue basicVoice = new CombatVoiceCue();
+    [SerializeField] private CombatVoiceCue heavyVoice = new CombatVoiceCue();
+    [SerializeField] private CombatVoiceCue chargeVoice = new CombatVoiceCue();
+    [SerializeField] private CombatVoiceCue enhancedVoice = new CombatVoiceCue();
+    [SerializeField] private CombatVoiceCue counterVoice = new CombatVoiceCue();
+    [SerializeField] private CombatVoiceCue hitVoice = new CombatVoiceCue();
+    private AudioClip lastVoice;
+
+    private void Awake()
+    {
+        if (voiceSource == null)
+        {
+            voiceSource = gameObject.AddComponent<AudioSource>();
+            voiceSource.playOnAwake = false;
+            if (sfxSource != null)
+                voiceSource.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
+        }
+    }
+
+    private void Update()
+    {
+        if (AdaptivePresentationController.IsSpeechActive &&
+            voiceSource != null && voiceSource.isPlaying)
+            voiceSource.Stop();
+    }
+
+    public void PlayVoice(CombatVoiceType type)
+    {
+        CombatVoiceCue cue = type switch {
+            CombatVoiceType.Basic => basicVoice,
+            CombatVoiceType.Heavy => heavyVoice,
+            CombatVoiceType.Charge => chargeVoice,
+            CombatVoiceType.Enhanced => enhancedVoice,
+            CombatVoiceType.Counter => counterVoice,
+            _ => hitVoice
+        };
+        CombatVoicePlayback.Play(voiceSource, cue, ref lastVoice);
+    }
     [Header("Normal Attack")]
     [SerializeField]
     private AudioClip slash1;

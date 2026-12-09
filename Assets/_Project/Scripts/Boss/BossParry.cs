@@ -188,6 +188,8 @@ public class BossParry : MonoBehaviour
             counterAttackData == null)
             return;
 
+        GetComponent<BossSFX>()?.PlayCounterThrust();
+        GetComponent<BossSFX>()?.PlayVoice(CombatVoiceType.Counter);
         counterHitbox.Activate(counterAttackData);
     }
     public void OnCounterHitboxOff()

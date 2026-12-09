@@ -1137,13 +1137,21 @@ MonoBehaviour:
   zoomInDuration: 0.2
   holdDuration: 0.5
   returnDuration: 0.25
-  chaseDialogue: You keep chasing me
-  chaseCommitDialogue: Still coming after me?
-  retreatDialogue: You keep backing away.
-  attackDialogue: So you always strike first.
-  counterDialogue: Waiting for that timing again?
-  postPunishDialogue: You never miss an opening.
-  genericDialogue: Predictable.
+  chaseDialogue: "\uB530\uB77C\uC62C \uC904 \uC54C\uC558\uC9C0."
+  chaseCommitDialogue: "\uB108\uBB34 \uAE4A\uC774 \uB4E4\uC5B4\uC654\uAD70."
+  retreatDialogue: "\uB610 \uBB3C\uB7EC\uC11C\uB294\uAD70."
+  attackDialogue: "\uC131\uAE09\uD558\uAD70."
+  counterDialogue: "\uAE30\uB2E4\uB9AC\uACE0 \uC788\uC5C8\uB098."
+  postPunishDialogue: "\uC774\uBC88\uC5D4 \uBE48\uD2C8\uC774 \uC5C6\uB124."
+  lateTimingDialogue: "\uB108\uBB34 \uC77C\uB800\uAD70."
+  earlyTimingDialogue: "\uB2A6\uC5C8\uB124."
+  readaptedTimingDialogue: "\uC774\uBC88\uC5D0\uB294 \uB2E4\uB974\uC9C0."
+  reactionAttackDialogue: "\uADF8 \uBC18\uACA9\uB3C4 \uC608\uC0C1\uD588\uB124."
+  reactionApproachDialogue: "\uAC70\uAE30\uAE4C\uC9C0 \uC77D\uC5C8\uC9C0."
+  reactionStayAwayDialogue: "\uBA40\uC5B4\uC838\uB3C4 \uC18C\uC6A9\uC5C6\uB124."
+  genericDialogue: "\uC608\uC0C1\uB300\uB85C\uAD70."
+  genericDialogue2: "\uC77D\uD614\uB124."
+  genericDialogue3: "\uC5ED\uC2DC."
 --- !u!4 &208444663
 Transform:
   m_ObjectHideFlags: 0
@@ -2182,10 +2190,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitVFXSpawner
   hitVfxEnabled: 1
-  hitVfxPrefabs:
-  - {fileID: 9001806828168439975, guid: 5fbc0f396e5fe0a41b817ca5739aff3d, type: 3}
-  - {fileID: 9001806828168439975, guid: a0a6ebfb58a24724694d2bc135ba1f6e, type: 3}
-  - {fileID: 9001806828168439975, guid: 4d40784d898c5ad4da49a7b2e4ebf847, type: 3}
+  hitVfxPrefabs: []
   spawnPoint: {fileID: 1139810872}
   hitParticlesEnabled: 1
   particleCount: 16
@@ -2196,6 +2201,18 @@ MonoBehaviour:
   spreadAngle: 120
   particleLength: 3
   particlePositionOffset: {x: 0, y: 0}
+  slashParticlesEnabled: 1
+  slashParticleCount: 24
+  slashParticleLifetime: {x: 0.3, y: 0.5}
+  slashParticleSpeed: {x: 5, y: 8}
+  slashParticleSize: {x: 0.06, y: 0.12}
+  slashParticleColor: {r: 0.7098, g: 0.1725, b: 0.1961, a: 1}
+  slashSpreadAngle: 35
+  slashParticleLength: 3
+  slashParticlePositionOffset: {x: 0, y: 0}
+  slashAngle: 55
+  slashGravityModifier: 0.8
+  particleGravityModifier: 0.1
 --- !u!82 &402595771
 AudioSource:
   m_ObjectHideFlags: 0
@@ -2326,7 +2343,7 @@ MonoBehaviour:
   ghostPrefab: {fileID: 4312338118171726269, guid: 45b8159d3ab68f845876655448f137bf, type: 3}
   spawnInterval: 0.055
   ghostLifeTime: 0.22
-  ghostAlpha: 0.45
+  ghostAlpha: 0.7
   sortingOrderOffset: -1
   ghostColor: {r: 0.055, g: 0.22, b: 0.45, a: 1}
 --- !u!114 &402595774
@@ -7923,6 +7940,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e275bc997b72974e886e574925245b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraShake
+  globalStrengthMultiplier: 1
 --- !u!4 &1941254823
 Transform:
   m_ObjectHideFlags: 0
@@ -8796,6 +8814,10 @@ PrefabInstance:
       propertyPath: deathSpriteRenderer
       value: 
       objectReference: {fileID: 822000434}
+    - target: {fileID: 4340480604672443950, guid: 5f0aa6f9b4583124daa837e802efc158, type: 3}
+      propertyPath: hitVfxEnabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4340480604672443950, guid: 5f0aa6f9b4583124daa837e802efc158, type: 3}
       propertyPath: hitVfxPrefabs.Array.size
       value: 0

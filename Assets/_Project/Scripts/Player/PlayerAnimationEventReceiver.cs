@@ -71,6 +71,8 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
                 playerCombat
                     .CurrentNormalComboStep
             );
+        playerSFX?.PlayVoice(playerCombat.CurrentNormalComboStep == 3
+            ? CombatVoiceType.Heavy : CombatVoiceType.Basic);
     }
     // =====================================
     // Dash Attack

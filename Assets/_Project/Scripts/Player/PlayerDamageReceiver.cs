@@ -120,7 +120,10 @@ public class PlayerDamageReceiver : DamageReceiver
         );
         bool damageApplied = health.CurrentHealth < healthBeforeHit;
         if (damageApplied)
+        {
             OnDamageApplied?.Invoke(damageInfo);
+            GetComponent<PlayerSFX>()?.PlayVoice(CombatVoiceType.Hit);
+        }
 
 
         BossController attackingBoss =

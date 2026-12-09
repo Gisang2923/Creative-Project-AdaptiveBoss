@@ -103,9 +103,12 @@ public class BossDamageReceiver : DamageReceiver
             attackerCombat.CurrentNormalComboStep == 3;
 
 
+        int healthBeforeHit = health != null ? health.CurrentHealth : 0;
         base.TakeDamage(
             damageInfo
         );
+        if (health != null && health.CurrentHealth < healthBeforeHit)
+            GetComponent<BossSFX>()?.PlayVoice(CombatVoiceType.Hit);
 
         // =====================================
         // Player Hit SFX

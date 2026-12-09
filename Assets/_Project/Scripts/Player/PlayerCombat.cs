@@ -624,6 +624,7 @@ public class PlayerCombat : MonoBehaviour
         chargeAttackHitbox.Activate(
             data
         );
+        GetComponent<PlayerSFX>()?.PlayVoice(CombatVoiceType.Charge);
 
         yield return new WaitForSeconds(
             data.activeTime
@@ -726,6 +727,7 @@ public class PlayerCombat : MonoBehaviour
         chargeAttackHitbox.Activate(
             enhancedHeavyAttackData
         );
+        GetComponent<PlayerSFX>()?.PlayVoice(CombatVoiceType.Enhanced);
 
         Debug.Log(
             "[Enhanced Heavy] Hitbox ON"
@@ -950,6 +952,7 @@ public class PlayerCombat : MonoBehaviour
         enhancedDashAttackHitbox.Activate(
             enhancedDashAttackData
         );
+        GetComponent<PlayerSFX>()?.PlayVoice(CombatVoiceType.Enhanced);
 
         enhancedDashSweepStart =
             enhancedDashAttackHitbox
@@ -1077,6 +1080,7 @@ public class PlayerCombat : MonoBehaviour
             dashAttackHitbox.Activate(
                 dashAttackData
             );
+            GetComponent<PlayerSFX>()?.PlayVoice(CombatVoiceType.Basic);
         }
     }
 

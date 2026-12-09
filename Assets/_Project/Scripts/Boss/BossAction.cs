@@ -732,6 +732,8 @@ public class BossAction : MonoBehaviour
 
         basicHitTriggered = true;
         bossAnimator?.SetPlaybackSpeed(1f);
+        bossSFX?.PlayBasicSlashWeapon();
+        bossSFX?.PlayVoice(CombatVoiceType.Basic);
 
         currentHitbox.Activate(
             currentBasicAttackData
@@ -750,6 +752,8 @@ public class BossAction : MonoBehaviour
         }
 
         heavyHitTriggered = true;
+        bossSFX?.PlayHeavySlashWeapon();
+        bossSFX?.PlayVoice(CombatVoiceType.Heavy);
 
 
         // =====================================
@@ -1391,6 +1395,8 @@ public class BossAction : MonoBehaviour
         }
 
         chargeHitTriggered = true;
+        bossSFX?.PlayChargeCut();
+        bossSFX?.PlayVoice(CombatVoiceType.Charge);
 
         currentHitbox.Activate(
             currentChargeAttackData
@@ -1640,6 +1646,8 @@ public class BossAction : MonoBehaviour
             bodyCollider.enabled = true;
 
         hitbox.Activate(data);
+        bossSFX?.PlayJumpSlamWeapon();
+        bossSFX?.PlayVoice(CombatVoiceType.Enhanced);
 
         float activeElapsed = 0f;
 

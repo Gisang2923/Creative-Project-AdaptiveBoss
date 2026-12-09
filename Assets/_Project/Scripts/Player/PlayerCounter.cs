@@ -269,6 +269,7 @@ public class PlayerCounter : MonoBehaviour
             pendingCounterTarget != null &&
             counterAttackData != null)
         {
+            playerSFX?.PlayVoice(CombatVoiceType.Counter);
             IDamageable target =
                 pendingCounterTarget
                     .GetComponentInParent<IDamageable>();

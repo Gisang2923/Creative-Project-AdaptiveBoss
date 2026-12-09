@@ -171,17 +171,26 @@ public class BossController : MonoBehaviour
         pendingAdaptiveSuccessHabit =
             AdaptiveHabitType.None;
 
+    private AdaptiveReactionType pendingAdaptiveSuccessReaction =
+        AdaptiveReactionType.None;
+    private TimingAdaptMode pendingAdaptiveSuccessTiming =
+        TimingAdaptMode.None;
+    private BossAttackType pendingAdaptiveTimingAttack =
+        BossAttackType.BasicSlash;
+
     private bool
         adaptiveSuccessPresentedForCurrentAction;    
     private void BeginAdaptiveSuccessTracking(
         AdaptiveResponseAction response,
-        AdaptiveHabitType habit)
+        AdaptiveHabitType habit,
+        AdaptiveReactionType reaction = AdaptiveReactionType.None)
     {
         pendingAdaptiveSuccessResponse =
             response;
 
         pendingAdaptiveSuccessHabit =
             habit;
+        pendingAdaptiveSuccessReaction = reaction;
 
         adaptiveSuccessPresentedForCurrentAction =
             false;
@@ -194,6 +203,9 @@ public class BossController : MonoBehaviour
 
         pendingAdaptiveSuccessHabit =
             AdaptiveHabitType.None;
+        pendingAdaptiveSuccessReaction = AdaptiveReactionType.None;
+        pendingAdaptiveSuccessTiming = TimingAdaptMode.None;
+        pendingAdaptiveTimingAttack = BossAttackType.BasicSlash;
 
         adaptiveSuccessPresentedForCurrentAction =
             false;
@@ -210,7 +222,10 @@ public class BossController : MonoBehaviour
         adaptiveSource?
             .RequestAdaptiveSuccessPresentation(
                 pendingAdaptiveSuccessHabit,
-                pendingAdaptiveSuccessResponse
+                pendingAdaptiveSuccessResponse,
+                pendingAdaptiveSuccessReaction,
+                pendingAdaptiveSuccessTiming,
+                pendingAdaptiveTimingAttack
             );
     }
 
@@ -724,6 +739,8 @@ public class BossController : MonoBehaviour
 
         AdaptiveHabitType sourceHabit =
             adaptiveSource.CurrentFollowUpHabit;
+        AdaptiveReactionType sourceReaction =
+            adaptiveSource.CurrentFollowUpReaction;
 
 
         switch (response)
@@ -732,7 +749,8 @@ public class BossController : MonoBehaviour
 
                 BeginAdaptiveSuccessTracking(
                     response,
-                    sourceHabit
+                    sourceHabit,
+                    sourceReaction
                 );
 
                 StartParry();
@@ -750,7 +768,8 @@ public class BossController : MonoBehaviour
 
                 BeginAdaptiveSuccessTracking(
                     response,
-                    sourceHabit
+                    sourceHabit,
+                    sourceReaction
                 );
 
                 ExecuteAdaptiveBackDodge(
@@ -785,7 +804,8 @@ public class BossController : MonoBehaviour
 
                 BeginAdaptiveSuccessTracking(
                     response,
-                    sourceHabit
+                    sourceHabit,
+                    sourceReaction
                 );
 
                 if (StartSpecificAttack(
@@ -809,7 +829,8 @@ public class BossController : MonoBehaviour
 
                 BeginAdaptiveSuccessTracking(
                     response,
-                    sourceHabit
+                    sourceHabit,
+                    sourceReaction
                 );
 
                 if (StartSpecificAttack(
@@ -833,7 +854,8 @@ public class BossController : MonoBehaviour
 
                 BeginAdaptiveSuccessTracking(
                     response,
-                    sourceHabit
+                    sourceHabit,
+                    sourceReaction
                 );
 
                 if (StartSpecificAttack(
@@ -1076,6 +1098,10 @@ public class BossController : MonoBehaviour
                     bossAction.HeavyBaseHoldTime))
             {
                 currentAttackIsAdaptive = true;
+                pendingAdaptiveSuccessTiming = adaptedHoldTime >
+                    bossAction.HeavyBaseHoldTime
+                    ? TimingAdaptMode.Late : TimingAdaptMode.Early;
+                pendingAdaptiveTimingAttack = BossAttackType.HeavySlash;
             }
             bossAction
                 .SetNextHeavyHoldTime(
@@ -1103,6 +1129,10 @@ public class BossController : MonoBehaviour
                     bossAction.ChargePostPassDelay))
             {
                 currentAttackIsAdaptive = true;
+                pendingAdaptiveSuccessTiming = adaptedPostPassDelay >
+                    bossAction.ChargePostPassDelay
+                    ? TimingAdaptMode.Late : TimingAdaptMode.Early;
+                pendingAdaptiveTimingAttack = BossAttackType.ChargeSlash;
             }
             bossAction
                 .SetNextChargePostPassDelay(
