@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,6 +19,7 @@ public class PlayerDamageReceiver : DamageReceiver
 
     public bool IsInvincible => isInvincible;
     public bool IsStunned => isStunned;
+    public event Action<DamageInfo> OnDamageApplied;
 
     private bool isKnockedDown;
     private bool isGettingUp;
@@ -112,9 +114,12 @@ public class PlayerDamageReceiver : DamageReceiver
         playerDash?.ForceCancelDash();
 
 
+        int healthBeforeHit = health.CurrentHealth;
         base.TakeDamage(
             damageInfo
         );
+        if (health.CurrentHealth < healthBeforeHit)
+            OnDamageApplied?.Invoke(damageInfo);
 
 
         BossController attackingBoss =

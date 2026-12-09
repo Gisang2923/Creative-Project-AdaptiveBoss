@@ -10,7 +10,8 @@ public class AfterimageGhost : MonoBehaviour
         Color color,
         float lifeTime,
         int sortingLayerID,
-        int sortingOrder)
+        int sortingOrder,
+        bool useUnscaledTime = false)
     {
         spriteRenderer =
             GetComponent<SpriteRenderer>();
@@ -25,12 +26,13 @@ public class AfterimageGhost : MonoBehaviour
             sortingOrder;
 
         StartCoroutine(
-            FadeRoutine(lifeTime)
+            FadeRoutine(lifeTime, useUnscaledTime)
         );
     }
 
     private IEnumerator FadeRoutine(
-        float lifeTime)
+        float lifeTime,
+        bool useUnscaledTime)
     {
         float timer = 0f;
 
@@ -39,7 +41,8 @@ public class AfterimageGhost : MonoBehaviour
 
         while (timer < lifeTime)
         {
-            timer += Time.deltaTime;
+            timer += useUnscaledTime
+                ? Time.unscaledDeltaTime : Time.deltaTime;
 
             float t =
                 timer / lifeTime;

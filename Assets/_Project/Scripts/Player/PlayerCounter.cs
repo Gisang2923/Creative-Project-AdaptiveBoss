@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -35,6 +36,7 @@ public class PlayerCounter : MonoBehaviour
     public bool IsCountering => isCountering;
     private bool counterSucceeded;
     public bool CounterSucceeded => counterSucceeded;
+    public event Action<DamageInfo> OnSuccessfulParry;
 
 
     private bool perfectParrySucceeded;
@@ -157,6 +159,7 @@ public class PlayerCounter : MonoBehaviour
         perfectParrySucceeded = isPerfect;
         // Parry 자체는 성공
         counterSucceeded = true;
+        OnSuccessfulParry?.Invoke(incomingDamage);
 
         EndCounter();
 

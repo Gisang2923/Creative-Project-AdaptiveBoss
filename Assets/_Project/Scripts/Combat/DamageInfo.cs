@@ -19,6 +19,9 @@ public struct DamageInfo
     public float HitStopDuration;
     public bool SuppressHitVfx;
     public bool SuppressHitSfx;
+    // Presentation-only contact from the resolving hitbox. Damage logic ignores it.
+    public Vector2 ContactPoint;
+    public bool HasContactPoint;
     public DamageInfo(
         int damage,
         Vector2 hitDirection,
@@ -57,5 +60,7 @@ public struct DamageInfo
 
         SuppressHitVfx = suppressHitVfx;
         SuppressHitSfx = suppressHitSfx;
+        ContactPoint = Vector2.zero;
+        HasContactPoint = false;
     }
 }

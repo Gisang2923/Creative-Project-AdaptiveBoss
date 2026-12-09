@@ -109,6 +109,28 @@ public class BossAction : MonoBehaviour
     [Header("Charge Slash VFX")]
     [SerializeField]
     private ChargeTrailVFX chargeTrailPrefab;
+    [SerializeField] private bool chargeTrailEnabled = true;
+
+    [Header("Dash Afterimage")]
+    [SerializeField] private bool dashAfterimageEnabled = true;
+    [SerializeField, Range(3, 6)] private int afterimageCount = 5;
+    [SerializeField, Min(0.01f)] private float afterimageLifetime = 0.22f;
+    [SerializeField, Range(0f, 1f)] private float afterimageAlpha = 0.6f;
+    [SerializeField] private Color act1AfterimageColor =
+        new Color(0.13f, 0.13f, 0.16f, 1f);
+    [SerializeField] private Color act2AfterimageColor =
+        new Color(0.72f, 0.8f, 0.88f, 1f);
+    [SerializeField] private BossAdaptiveAfterimage dashAfterimageSource;
+
+    [Header("Dash Slash VFX")]
+    [SerializeField] private bool dashSlashVfxEnabled = true;
+    [SerializeField] private Sprite[] dashSlashFrames = new Sprite[4];
+    [SerializeField] private Vector2 slashScale = new Vector2(0.35f, 0.35f);
+    [SerializeField] private Vector2 slashOffset = Vector2.zero;
+    [SerializeField, Min(1f)] private float slashFps = 20f;
+    [SerializeField] private Material slashMaterial;
+    [SerializeField] private Color slashColor = Color.white;
+    [SerializeField, Range(0f, 1f)] private float slashAlpha = 1f;
 
     private ChargeTrailVFX activeChargeTrail;
 
@@ -163,6 +185,10 @@ public class BossAction : MonoBehaviour
     private Vector2 currentChargeSweepStart;
     private Vector2 currentChargeSweepEnd;
     private AttackData currentChargeAttackData;
+    private PlayerDamageReceiver chargePlayerDamageReceiver;
+    private PlayerCounter chargePlayerCounter;
+    private bool dashSlashPresented;
+    private float chargeDashDirection = 1f;
     private float defaultGravityScale;
 
     private void Awake()
@@ -173,6 +199,26 @@ public class BossAction : MonoBehaviour
         if (rb != null)
             defaultGravityScale = rb.gravityScale;
         bossSFX = GetComponent<BossSFX>();    
+        if (dashAfterimageSource == null)
+            dashAfterimageSource = GetComponent<BossAdaptiveAfterimage>();
+        if (player != null)
+        {
+            chargePlayerDamageReceiver =
+                player.GetComponentInParent<PlayerDamageReceiver>();
+            chargePlayerCounter = player.GetComponentInParent<PlayerCounter>();
+            if (chargePlayerDamageReceiver != null)
+                chargePlayerDamageReceiver.OnDamageApplied += HandleChargeContact;
+            if (chargePlayerCounter != null)
+                chargePlayerCounter.OnSuccessfulParry += HandleChargeContact;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (chargePlayerDamageReceiver != null)
+            chargePlayerDamageReceiver.OnDamageApplied -= HandleChargeContact;
+        if (chargePlayerCounter != null)
+            chargePlayerCounter.OnSuccessfulParry -= HandleChargeContact;
     }
 
     public void ExecuteAttack(BossAttack attack)
@@ -1043,6 +1089,7 @@ public class BossAction : MonoBehaviour
         heavyHitTriggered = false;
         currentChargeAttackData = null;
         chargeHitTriggered = false;
+        dashSlashPresented = false;
     }
 
     private IEnumerator ChargeSlashRoutine(
@@ -1064,6 +1111,7 @@ public class BossAction : MonoBehaviour
 
         chargeHitTriggered =
             false;
+        dashSlashPresented = false;
 
 
         // =====================================
@@ -1096,6 +1144,7 @@ public class BossAction : MonoBehaviour
 
         if (direction == 0f)
             direction = 1f;
+        chargeDashDirection = direction;
 
         float playerXAtStart =
             player.position.x;
@@ -1118,6 +1167,13 @@ public class BossAction : MonoBehaviour
 
         float elapsed = 0f;
         float previousDashX = rb.position.x;
+        float dashStartX = previousDashX;
+        int ghostCount = 0;
+        int ghostTarget = Mathf.Clamp(afterimageCount, 3, 6);
+        float plannedDistance = Mathf.Abs(targetX - dashStartX);
+        float ghostSpacing = Mathf.Max(0.2f,
+            plannedDistance / (ghostTarget + 1f));
+        float nextGhostDistance = ghostSpacing;
         int blockedSteps = 0;
 
         while (
@@ -1138,6 +1194,29 @@ public class BossAction : MonoBehaviour
 
             yield return
                 new WaitForFixedUpdate();
+
+            if (dashAfterimageEnabled && dashAfterimageSource != null)
+            {
+                float traveled = Mathf.Abs(rb.position.x - dashStartX);
+                Vector3 sourcePosition = dashAfterimageSource.SourceWorldPosition;
+                float visualOffsetX = sourcePosition.x - rb.position.x;
+                bool act2 = GameProgression.Instance != null &&
+                    GameProgression.Instance.CurrentPhase == GamePhase.Act2Adaptive;
+                Color ghostColor = act2
+                    ? act2AfterimageColor : act1AfterimageColor;
+                while (ghostCount < ghostTarget &&
+                       traveled + 0.001f >= nextGhostDistance)
+                {
+                    Vector3 position = sourcePosition;
+                    position.x = dashStartX +
+                        direction * nextGhostDistance + visualOffsetX;
+                    dashAfterimageSource.SpawnDashGhost(position,
+                        ghostColor, afterimageAlpha, afterimageLifetime,
+                        !act2);
+                    ghostCount++;
+                    nextGhostDistance += ghostSpacing;
+                }
+            }
 
             // Stop pushing against an arena wall. The existing
             // maximum dash duration still guards other stalls.
@@ -1167,7 +1246,7 @@ public class BossAction : MonoBehaviour
 
 
         // Charge Trail 생성
-        if (chargeTrailPrefab != null)
+        if (chargeTrailEnabled && chargeTrailPrefab != null)
         {
             activeChargeTrail =
                 Instantiate(
@@ -1296,6 +1375,7 @@ public class BossAction : MonoBehaviour
         currentChargeAttackData = null;
 
         chargeHitTriggered = false;
+        dashSlashPresented = false;
 
         isAttacking = false;
     }
@@ -1328,6 +1408,33 @@ public class BossAction : MonoBehaviour
         );
 
         TryPerfectDodgeDistanceGrace();
+    }
+
+    private void HandleChargeContact(DamageInfo damageInfo)
+    {
+        if (!dashSlashVfxEnabled || dashSlashPresented ||
+            !isAttacking || !chargeHitTriggered ||
+            currentChargeAttackData == null || currentHitbox == null ||
+            damageInfo.AttackId != currentChargeAttackData.attackId ||
+            damageInfo.Attacker == null ||
+            damageInfo.Attacker.GetComponentInParent<BossAction>() != this)
+            return;
+
+        if (dashSlashFrames == null || dashSlashFrames.Length < 4)
+            return;
+        for (int i = 0; i < 4; i++)
+            if (dashSlashFrames[i] == null)
+                return;
+
+        Vector3 point = damageInfo.HasContactPoint
+            ? damageInfo.ContactPoint
+            : player != null ? player.position : transform.position;
+        point += new Vector3(slashOffset.x * chargeDashDirection,
+            slashOffset.y, 0f);
+        dashSlashPresented = DashSlashVFX.Show(point, dashSlashFrames,
+            slashFps, slashScale, chargeDashDirection < 0f,
+            slashColor, slashAlpha, slashMaterial,
+            chargePlayerDamageReceiver);
     }
     private IEnumerator JumpSlamRoutine(BossAttack attack)
     {

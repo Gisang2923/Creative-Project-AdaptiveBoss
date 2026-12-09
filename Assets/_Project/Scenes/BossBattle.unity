@@ -1795,6 +1795,26 @@ MonoBehaviour:
   leftArenaWall: {fileID: 910001003}
   rightArenaWall: {fileID: 910001006}
   chargeTrailPrefab: {fileID: 4471195735208406880, guid: 8760b31ce6c3c454484ee767991ac539, type: 3}
+  chargeTrailEnabled: 0
+  dashAfterimageEnabled: 1
+  afterimageCount: 5
+  afterimageLifetime: 0.22
+  afterimageAlpha: 0.6
+  act1AfterimageColor: {r: 0.13, g: 0.13, b: 0.16, a: 1}
+  act2AfterimageColor: {r: 0.72, g: 0.8, b: 0.88, a: 1}
+  dashAfterimageSource: {fileID: 402595773}
+  dashSlashVfxEnabled: 1
+  dashSlashFrames:
+  - {fileID: -2207813240578197583, guid: 02a6b7f00471a944bb84fc0487b7f80c, type: 3}
+  - {fileID: 3044639786766628311, guid: 02a6b7f00471a944bb84fc0487b7f80c, type: 3}
+  - {fileID: 7639833989663083896, guid: 02a6b7f00471a944bb84fc0487b7f80c, type: 3}
+  - {fileID: 3691874744751210164, guid: 02a6b7f00471a944bb84fc0487b7f80c, type: 3}
+  slashScale: {x: 0.35, y: 0.35}
+  slashOffset: {x: 0, y: 0}
+  slashFps: 20
+  slashMaterial: {fileID: 2100000, guid: 9d8a816dbdf44d1b9c5a0be0d5b3d66b, type: 2}
+  slashColor: {r: 1, g: 1, b: 1, a: 1}
+  slashAlpha: 1
   jumpSlamVanishTime: 0.2
   jumpSlamHoverTime: 0.05
   jumpSlamSpawnHeight: 7
@@ -2161,6 +2181,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fab23ef386c236d489a2d3042a95cb77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitVFXSpawner
+  hitVfxEnabled: 1
   hitVfxPrefabs:
   - {fileID: 9001806828168439975, guid: 5fbc0f396e5fe0a41b817ca5739aff3d, type: 3}
   - {fileID: 9001806828168439975, guid: a0a6ebfb58a24724694d2bc135ba1f6e, type: 3}
@@ -8634,6 +8655,122 @@ MonoBehaviour:
   noiseScale: 9
   edgeSoftness: 0.65
   fogWidth: 42
+--- !u!1 &2138000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2138000001}
+  - component: {fileID: 2138000002}
+  m_Layer: 0
+  m_Name: PlayerContactShadow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2138000001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2138000000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2138000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2138000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01a25170026b77359b7fe41ea589b761, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContactShadowController
+  shadowEnabled: 1
+  target: {fileID: 685367515}
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  shadowWidth: 1.1
+  shadowHeight: 0.22
+  shadowOpacity: 0.3
+  shadowColor: {r: 0, g: 0, b: 0, a: 1}
+  edgeSoftness: 0.6
+  groundOffset: 0.03
+  airborneOpacityMultiplier: 0.35
+  airborneScaleMultiplier: 0.65
+  fullAirborneHeight: 3
+--- !u!1 &2138000003
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2138000004}
+  - component: {fileID: 2138000005}
+  m_Layer: 0
+  m_Name: BossContactShadow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2138000004
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2138000003}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2138000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2138000003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01a25170026b77359b7fe41ea589b761, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContactShadowController
+  shadowEnabled: 1
+  target: {fileID: 402595756}
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  shadowWidth: 1.5
+  shadowHeight: 0.28
+  shadowOpacity: 0.36
+  shadowColor: {r: 0, g: 0, b: 0, a: 1}
+  edgeSoftness: 0.6
+  groundOffset: 0.03
+  airborneOpacityMultiplier: 0.35
+  airborneScaleMultiplier: 0.65
+  fullAirborneHeight: 3
 --- !u!1001 &262622909235133753
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8650,6 +8787,10 @@ PrefabInstance:
       propertyPath: deathSpriteRenderer
       value: 
       objectReference: {fileID: 822000434}
+    - target: {fileID: 4340480604672443950, guid: 5f0aa6f9b4583124daa837e802efc158, type: 3}
+      propertyPath: hitVfxPrefabs.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4495742903877539019, guid: 5f0aa6f9b4583124daa837e802efc158, type: 3}
       propertyPath: 'attackLevelMultipliers.Array.data[1]'
       value: 1.2
@@ -8723,122 +8864,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5f0aa6f9b4583124daa837e802efc158, type: 3}
---- !u!1 &2138000000
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2138000001}
-  - component: {fileID: 2138000002}
-  m_Layer: 0
-  m_Name: PlayerContactShadow
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2138000001
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2138000000}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2138000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2138000000}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 01a25170026b77359b7fe41ea589b761, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::ContactShadowController
-  shadowEnabled: 1
-  target: {fileID: 685367515}
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 64
-  shadowWidth: 1.1
-  shadowHeight: 0.22
-  shadowOpacity: 0.3
-  shadowColor: {r: 0, g: 0, b: 0, a: 1}
-  edgeSoftness: 0.6
-  groundOffset: 0.03
-  airborneOpacityMultiplier: 0.35
-  airborneScaleMultiplier: 0.65
-  fullAirborneHeight: 3
---- !u!1 &2138000003
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2138000004}
-  - component: {fileID: 2138000005}
-  m_Layer: 0
-  m_Name: BossContactShadow
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2138000004
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2138000003}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2138000005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2138000003}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 01a25170026b77359b7fe41ea589b761, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::ContactShadowController
-  shadowEnabled: 1
-  target: {fileID: 402595756}
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 64
-  shadowWidth: 1.5
-  shadowHeight: 0.28
-  shadowOpacity: 0.36
-  shadowColor: {r: 0, g: 0, b: 0, a: 1}
-  edgeSoftness: 0.6
-  groundOffset: 0.03
-  airborneOpacityMultiplier: 0.35
-  airborneScaleMultiplier: 0.65
-  fullAirborneHeight: 3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

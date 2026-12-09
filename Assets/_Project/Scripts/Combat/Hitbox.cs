@@ -75,7 +75,8 @@ public class Hitbox : MonoBehaviour
             if (hit.collider == null)
                 continue;
 
-            ProcessCollision(hit.collider);
+            ProcessCollision(hit.collider,
+                hit.fraction > 0f ? hit.point : (Vector2?)null);
         }
     }
 
@@ -86,8 +87,10 @@ public class Hitbox : MonoBehaviour
         );
     }
 
-    private void ProcessCollision(Collider2D other)
+    private void ProcessCollision(Collider2D other, Vector2? sweepContact = null)
     {
+        Vector2 contact = sweepContact ??
+            other.ClosestPoint(hitCollider.bounds.center);
         BossParryBox bossParryBox =
         other.GetComponent<BossParryBox>();
 
@@ -105,7 +108,7 @@ public class Hitbox : MonoBehaviour
             processedTargets.Add(targetRoot);
 
             DamageInfo damageInfo =
-                CreateDamageInfo(other);
+                CreateDamageInfo(other, contact);
 
             bossParryBox.ReceiveHit(damageInfo);
 
@@ -127,7 +130,7 @@ public class Hitbox : MonoBehaviour
 
             processedTargets.Add(targetRoot);
 
-            DamageInfo damageInfo = CreateDamageInfo(other);
+            DamageInfo damageInfo = CreateDamageInfo(other, contact);
             parryBox.ReceiveHit(damageInfo);
 
             return;
@@ -149,12 +152,12 @@ public class Hitbox : MonoBehaviour
 
         processedTargets.Add(hurtTargetRoot);
 
-        DamageInfo info = CreateDamageInfo(other);
+        DamageInfo info = CreateDamageInfo(other, contact);
 
         hurtbox.ReceiveDamage(info);
     }
 
-    private DamageInfo CreateDamageInfo(Collider2D other)
+    private DamageInfo CreateDamageInfo(Collider2D other, Vector2 contact)
     {
         Vector2 hitDirection =
             (other.transform.position - owner.transform.position).normalized;
@@ -174,7 +177,7 @@ public class Hitbox : MonoBehaviour
                         finalDamage
                     );
         }
-        return new DamageInfo(
+        DamageInfo result = new DamageInfo(
             finalDamage,
             hitDirection,
             attackData.knockbackForce,
@@ -190,6 +193,9 @@ public class Hitbox : MonoBehaviour
             attackData.cameraShakeStrength,
             attackData.hitStopDuration
         );
+        result.ContactPoint = contact;
+        result.HasContactPoint = true;
+        return result;
     }
     private void OnDrawGizmosSelected()
     {

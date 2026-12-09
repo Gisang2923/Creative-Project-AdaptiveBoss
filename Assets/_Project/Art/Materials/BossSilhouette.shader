@@ -9,6 +9,7 @@ Shader "Custom/BossSilhouette"
             "Silhouette Color",
             Color
         ) = (0, 0, 0, 1)
+        _FlashAmount("Flash Amount", Range(0, 1)) = 0
     }
 
     SubShader
@@ -79,6 +80,7 @@ Shader "Custom/BossSilhouette"
             )
 
                 float4 _Color;
+                float _FlashAmount;
 
             CBUFFER_END
 
@@ -127,7 +129,8 @@ Shader "Custom/BossSilhouette"
 
 
                 return half4(
-                    _Color.rgb,
+                    lerp(_Color.rgb, half3(1, 1, 1),
+                        saturate(_FlashAmount)),
                     alpha
                 );
             }

@@ -3,6 +3,7 @@ using UnityEngine;
 public class HitVFXSpawner : MonoBehaviour
 {
     [Header("Hit VFX")]
+    [SerializeField] private bool hitVfxEnabled = true;
     [SerializeField]
     private GameObject[] hitVfxPrefabs;
 
@@ -11,7 +12,7 @@ public class HitVFXSpawner : MonoBehaviour
 
     public void Play(Vector2 hitDirection)
     {
-        if (hitVfxPrefabs == null ||
+        if (!hitVfxEnabled || hitVfxPrefabs == null ||
             hitVfxPrefabs.Length == 0)
         {
             return;
