@@ -22,6 +22,7 @@ public sealed class BossBattleEnvironmentLighting : MonoBehaviour
     private Light2D playerLight;
     private MaterialPropertyBlock propertyBlock;
     private bool act2TintApplied;
+    private bool suppressedByScreenLighting;
     private static readonly int TintId = Shader.PropertyToID("_Tint");
 
     private void Awake()
@@ -35,7 +36,7 @@ public sealed class BossBattleEnvironmentLighting : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!environmentLightingEnabled || player == null || globalLight == null)
+        if (!environmentLightingEnabled || suppressedByScreenLighting || player == null || globalLight == null)
         {
             RestoreLighting();
             return;
@@ -67,6 +68,15 @@ public sealed class BossBattleEnvironmentLighting : MonoBehaviour
 
     private void OnDisable() => RestoreLighting();
     private void OnDestroy() => RestoreLighting();
+
+    public void SetScreenLightingActive(bool active)
+    {
+        if (suppressedByScreenLighting == active)
+            return;
+        suppressedByScreenLighting = active;
+        if (active)
+            RestoreLighting();
+    }
 
     private void RestoreLighting()
     {
