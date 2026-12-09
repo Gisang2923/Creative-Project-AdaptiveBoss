@@ -318,8 +318,12 @@ public class PlayerCounter : MonoBehaviour
         {
             CameraShake.Instance?
                 .Shake(
-                    0.07f,
-                    0.10f
+                    counterAttackData != null
+                        ? counterAttackData.cameraShakeDuration : 0.14f,
+                    counterAttackData != null
+                        ? counterAttackData.cameraShakeStrength : 0.22f,
+                    CameraShakeType.Omni,
+                    Vector2.right
                 );
         }
     }

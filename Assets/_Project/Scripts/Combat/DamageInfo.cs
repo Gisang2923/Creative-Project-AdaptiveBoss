@@ -16,6 +16,7 @@ public struct DamageInfo
     public float KnockdownDuration;
     public float CameraShakeDuration;
     public float CameraShakeStrength;
+    public CameraShakeType ShakeType;
     public float HitStopDuration;
     public bool SuppressHitVfx;
     public bool SuppressHitSfx;
@@ -56,6 +57,7 @@ public struct DamageInfo
 
         CameraShakeDuration = cameraShakeDuration;
         CameraShakeStrength = cameraShakeStrength;
+        ShakeType = CameraShakeType.Omni;
         HitStopDuration = hitStopDuration;
 
         SuppressHitVfx = suppressHitVfx;

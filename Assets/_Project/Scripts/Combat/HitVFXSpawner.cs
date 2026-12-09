@@ -21,15 +21,30 @@ public class HitVFXSpawner : MonoBehaviour
     [SerializeField, Min(0f)] private float particleLength = 2f;
     [SerializeField] private Vector2 particlePositionOffset;
 
+    [Header("Charge Slash Particles")]
+    [SerializeField] private bool slashParticlesEnabled = true;
+    [SerializeField, Range(2, 64)] private int slashParticleCount = 24;
+    [SerializeField] private Vector2 slashParticleLifetime = new Vector2(0.30f, 0.50f);
+    [SerializeField] private Vector2 slashParticleSpeed = new Vector2(5f, 8f);
+    [SerializeField] private Vector2 slashParticleSize = new Vector2(0.06f, 0.12f);
+    [SerializeField] private Color slashParticleColor = new Color(0.7098f, 0.1725f, 0.1961f, 1f);
+    [SerializeField, Range(0f, 180f)] private float slashSpreadAngle = 35f;
+    [SerializeField, Min(0f)] private float slashParticleLength = 3f;
+    [SerializeField] private Vector2 slashParticlePositionOffset;
+    [SerializeField, Range(0f, 180f)] private float slashAngle = 55f;
+    [SerializeField] private float slashGravityModifier = 0.8f;
+
+    [SerializeField] private float particleGravityModifier = 0.1f;
+
     private Material particleMaterial;
 
     public void Play(Vector2 hitDirection)
     {
-        if (!hitVfxEnabled)
-            return;
-
         if (hitParticlesEnabled)
             PlayParticles(hitDirection);
+
+        if (!hitVfxEnabled)
+            return;
 
         if (hitVfxPrefabs == null || hitVfxPrefabs.Length == 0)
             return;
@@ -81,6 +96,36 @@ public class HitVFXSpawner : MonoBehaviour
 
     private void PlayParticles(Vector2 hitDirection)
     {
+        Vector3 origin = spawnPoint != null
+            ? spawnPoint.position : transform.position;
+        origin += (Vector3)particlePositionOffset;
+        Vector2 direction = hitDirection.sqrMagnitude > 0.001f
+            ? hitDirection.normalized : Vector2.right;
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        EmitBurst(origin, particleCount, particleLifetime, particleSpeed,
+            particleSize, particleColor, spreadAngle, particleLength,
+            particleGravityModifier, angle, false, false);
+    }
+
+    public void PlaySlashParticles(Vector3 slashPosition, bool faceLeft)
+    {
+        if (!slashParticlesEnabled)
+            return;
+
+        // The sprite cuts from lower left to upper right. Mirror its
+        // perpendicular spray with the sprite when the dash faces left.
+        float cutAngle = faceLeft ? 180f - slashAngle : slashAngle;
+        EmitBurst(slashPosition + (Vector3)slashParticlePositionOffset,
+            slashParticleCount, slashParticleLifetime, slashParticleSpeed,
+            slashParticleSize, slashParticleColor, slashSpreadAngle,
+            slashParticleLength, slashGravityModifier,
+            cutAngle + 90f, true, true);
+    }
+
+    private void EmitBurst(Vector3 origin, int count, Vector2 lifetime,
+        Vector2 speedRange, Vector2 sizeRange, Color color, float spread,
+        float length, float gravity, float angle, bool split, bool unscaled)
+    {
         Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
         if (shader == null)
             shader = Shader.Find("Sprites/Default");
@@ -95,9 +140,6 @@ public class HitVFXSpawner : MonoBehaviour
                 particleMaterial.SetTexture("_BaseMap", Texture2D.whiteTexture);
         }
 
-        Vector3 origin = spawnPoint != null
-            ? spawnPoint.position : transform.position;
-        origin += (Vector3)particlePositionOffset;
         GameObject burst = new GameObject("Hit Fragments");
         burst.transform.position = origin;
         ParticleSystem particles = burst.AddComponent<ParticleSystem>();
@@ -106,12 +148,13 @@ public class HitVFXSpawner : MonoBehaviour
         main.playOnAwake = false;
         main.loop = false;
         main.duration = Mathf.Max(0.01f,
-            Mathf.Max(particleLifetime.x, particleLifetime.y));
+            Mathf.Max(lifetime.x, lifetime.y));
         main.stopAction = ParticleSystemStopAction.Destroy;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.gravityModifier = 0.1f;
+        main.useUnscaledTime = unscaled;
+        main.gravityModifier = gravity;
         main.startSpeed = 0f;
-        main.maxParticles = Mathf.Max(1, particleCount);
+        main.maxParticles = Mathf.Max(1, count);
         var emission = particles.emission;
         emission.enabled = false;
         var shape = particles.shape;
@@ -130,28 +173,26 @@ public class HitVFXSpawner : MonoBehaviour
             });
         var renderer = burst.GetComponent<ParticleSystemRenderer>();
         renderer.renderMode = ParticleSystemRenderMode.Stretch;
-        renderer.lengthScale = particleLength;
+        renderer.lengthScale = length;
         renderer.sharedMaterial = particleMaterial;
         renderer.sortingOrder = 21;
 
-        Vector2 direction = hitDirection.sqrMagnitude > 0.001f
-            ? hitDirection.normalized : Vector2.right;
-        float baseAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         particles.Play();
-        for (int i = 0; i < particleCount; i++)
+        for (int i = 0; i < count; i++)
         {
-            float angle = (baseAngle + Random.Range(-spreadAngle * 0.5f,
-                spreadAngle * 0.5f)) * Mathf.Deg2Rad;
-            float speed = Random.Range(Mathf.Min(particleSpeed.x, particleSpeed.y),
-                Mathf.Max(particleSpeed.x, particleSpeed.y));
+            float directionAngle = angle + (split && i >= count / 2 ? 180f : 0f);
+            float radians = (directionAngle + Random.Range(-spread * 0.5f,
+                spread * 0.5f)) * Mathf.Deg2Rad;
+            float speed = Random.Range(Mathf.Min(speedRange.x, speedRange.y),
+                Mathf.Max(speedRange.x, speedRange.y));
             var particle = new ParticleSystem.EmitParams
             {
-                velocity = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * speed,
-                startLifetime = Random.Range(Mathf.Min(particleLifetime.x, particleLifetime.y),
-                    Mathf.Max(particleLifetime.x, particleLifetime.y)),
-                startSize = Random.Range(Mathf.Min(particleSize.x, particleSize.y),
-                    Mathf.Max(particleSize.x, particleSize.y)),
-                startColor = particleColor
+                velocity = new Vector3(Mathf.Cos(radians), Mathf.Sin(radians)) * speed,
+                startLifetime = Random.Range(Mathf.Min(lifetime.x, lifetime.y),
+                    Mathf.Max(lifetime.x, lifetime.y)),
+                startSize = Random.Range(Mathf.Min(sizeRange.x, sizeRange.y),
+                    Mathf.Max(sizeRange.x, sizeRange.y)),
+                startColor = color
             };
             particles.Emit(particle, 1);
         }

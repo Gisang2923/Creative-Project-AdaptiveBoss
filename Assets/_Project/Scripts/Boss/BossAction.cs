@@ -1406,29 +1406,32 @@ public class BossAction : MonoBehaviour
 
     private void HandleChargeContact(DamageInfo damageInfo)
     {
-        if (!dashSlashVfxEnabled || dashSlashPresented ||
-            !isAttacking || !chargeHitTriggered ||
-            currentChargeAttackData == null || currentHitbox == null ||
-            damageInfo.AttackId != currentChargeAttackData.attackId ||
-            damageInfo.Attacker == null ||
-            damageInfo.Attacker.GetComponentInParent<BossAction>() != this)
+        if (dashSlashPresented || !IsChargeSlashDamage(damageInfo))
             return;
-
-        if (dashSlashFrames == null || dashSlashFrames.Length < 4)
-            return;
-        for (int i = 0; i < 4; i++)
-            if (dashSlashFrames[i] == null)
-                return;
 
         Vector3 point = damageInfo.HasContactPoint
             ? damageInfo.ContactPoint
             : player != null ? player.position : transform.position;
         point += new Vector3(slashOffset.x * chargeDashDirection,
             slashOffset.y, 0f);
-        dashSlashPresented = DashSlashVFX.Show(point, dashSlashFrames,
-            slashFps, slashScale, chargeDashDirection < 0f,
-            slashColor, slashAlpha, slashMaterial,
-            chargePlayerDamageReceiver);
+        dashSlashPresented = true;
+        if (dashSlashVfxEnabled)
+            DashSlashVFX.Show(point, dashSlashFrames,
+                slashFps, slashScale, chargeDashDirection < 0f,
+                slashColor, slashAlpha, slashMaterial,
+                chargePlayerDamageReceiver);
+        if (player != null)
+            player.GetComponent<HitVFXSpawner>()?
+                .PlaySlashParticles(point, chargeDashDirection < 0f);
+    }
+
+    public bool IsChargeSlashDamage(DamageInfo damageInfo)
+    {
+        return isAttacking && chargeHitTriggered &&
+            currentChargeAttackData != null && currentHitbox != null &&
+            damageInfo.AttackId == currentChargeAttackData.attackId &&
+            damageInfo.Attacker != null &&
+            damageInfo.Attacker.GetComponentInParent<BossAction>() == this;
     }
     private IEnumerator JumpSlamRoutine(BossAttack attack)
     {

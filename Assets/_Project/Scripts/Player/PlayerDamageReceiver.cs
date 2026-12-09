@@ -118,7 +118,8 @@ public class PlayerDamageReceiver : DamageReceiver
         base.TakeDamage(
             damageInfo
         );
-        if (health.CurrentHealth < healthBeforeHit)
+        bool damageApplied = health.CurrentHealth < healthBeforeHit;
+        if (damageApplied)
             OnDamageApplied?.Invoke(damageInfo);
 
 
@@ -151,21 +152,24 @@ public class PlayerDamageReceiver : DamageReceiver
             .RecordPlayerHit();
 
 
-        if (damageInfo.CameraShakeStrength > 0f)
+        if (damageApplied && damageInfo.CameraShakeStrength > 0f)
         {
             CameraShake.Instance?
                 .Shake(
                     damageInfo.CameraShakeDuration,
-                    damageInfo.CameraShakeStrength
+                    damageInfo.CameraShakeStrength,
+                    damageInfo.ShakeType,
+                    damageInfo.HitDirection
                 );
         }
 
 
         hitFlash?.Flash();
 
-        hitVfxSpawner?.Play(
-            damageInfo.HitDirection
-        );
+        bool isChargeSlash = attackingBoss != null &&
+            attackingBoss.GetComponent<BossAction>()?.IsChargeSlashDamage(damageInfo) == true;
+        if (damageApplied && !isChargeSlash && !damageInfo.SuppressHitVfx)
+            hitVfxSpawner?.Play(damageInfo.HitDirection);
 
 
         if (health.IsDead)

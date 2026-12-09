@@ -132,7 +132,9 @@ public class BossDamageReceiver : DamageReceiver
         {
             CameraShake.Instance?.Shake(
                 damageInfo.CameraShakeDuration,
-                damageInfo.CameraShakeStrength
+                damageInfo.CameraShakeStrength,
+                damageInfo.ShakeType,
+                damageInfo.HitDirection
             );
         }
         hitFlash?.Flash();

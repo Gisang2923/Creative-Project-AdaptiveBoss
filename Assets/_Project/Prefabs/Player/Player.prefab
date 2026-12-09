@@ -715,8 +715,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
   normalAttackData: {fileID: 11400000, guid: 70a28fe37605dc4479048c8983e42547, type: 2}
-  normalAttack2Data: {fileID: 11400000, guid: 70a28fe37605dc4479048c8983e42547, type: 2}
-  normalAttack3Data: {fileID: 11400000, guid: 70a28fe37605dc4479048c8983e42547, type: 2}
+  normalAttack2Data: {fileID: 11400000, guid: 6eb85c70154948b5810c3c74a1e03988, type: 2}
+  normalAttack3Data: {fileID: 11400000, guid: c0cf77625050430cb2af828d736671c7, type: 2}
   normalAttackHitbox: {fileID: 1697163801882301008}
   combo3ForwardDistance: 3
   combo3ForwardDuration: 0.6
@@ -991,11 +991,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fab23ef386c236d489a2d3042a95cb77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitVFXSpawner
+  hitVfxEnabled: 0
   hitVfxPrefabs:
   - {fileID: 9001806828168439975, guid: 5fbc0f396e5fe0a41b817ca5739aff3d, type: 3}
   - {fileID: 9001806828168439975, guid: a0a6ebfb58a24724694d2bc135ba1f6e, type: 3}
   - {fileID: 9001806828168439975, guid: 4d40784d898c5ad4da49a7b2e4ebf847, type: 3}
   spawnPoint: {fileID: 1261318201347220318}
+  hitParticlesEnabled: 1
+  particleCount: 14
+  particleLifetime: {x: 0.25, y: 0.45}
+  particleSpeed: {x: 3, y: 6}
+  particleSize: {x: 0.06, y: 0.12}
+  particleColor: {r: 0.7098, g: 0.1725, b: 0.1961, a: 1}
+  spreadAngle: 90
+  particleLength: 2
+  particlePositionOffset: {x: 0, y: 0}
+  slashParticlesEnabled: 1
+  slashParticleCount: 24
+  slashParticleLifetime: {x: 0.3, y: 0.5}
+  slashParticleSpeed: {x: 5, y: 8}
+  slashParticleSize: {x: 0.06, y: 0.12}
+  slashParticleColor: {r: 0.7098, g: 0.1725, b: 0.1961, a: 1}
+  slashSpreadAngle: 35
+  slashParticleLength: 3
+  slashParticlePositionOffset: {x: 0, y: 0}
+  slashAngle: 55
+  slashGravityModifier: 0.8
+  particleGravityModifier: 0.8
 --- !u!114 &2647603274504737137
 MonoBehaviour:
   m_ObjectHideFlags: 0

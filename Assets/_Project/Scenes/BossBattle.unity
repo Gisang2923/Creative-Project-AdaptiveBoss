@@ -2182,12 +2182,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitVFXSpawner
   hitVfxEnabled: 1
-  hitParticlesEnabled: 1
   hitVfxPrefabs:
   - {fileID: 9001806828168439975, guid: 5fbc0f396e5fe0a41b817ca5739aff3d, type: 3}
   - {fileID: 9001806828168439975, guid: a0a6ebfb58a24724694d2bc135ba1f6e, type: 3}
   - {fileID: 9001806828168439975, guid: 4d40784d898c5ad4da49a7b2e4ebf847, type: 3}
   spawnPoint: {fileID: 1139810872}
+  hitParticlesEnabled: 1
+  particleCount: 16
+  particleLifetime: {x: 0.2, y: 0.35}
+  particleSpeed: {x: 4, y: 7}
+  particleSize: {x: 0.06, y: 0.15}
+  particleColor: {r: 0.8627, g: 0.898, b: 0.9412, a: 1}
+  spreadAngle: 120
+  particleLength: 3
+  particlePositionOffset: {x: 0, y: 0}
 --- !u!82 &402595771
 AudioSource:
   m_ObjectHideFlags: 0

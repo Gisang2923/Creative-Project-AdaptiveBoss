@@ -19,3 +19,6 @@ MonoBehaviour:
   recoveryTime: 0.33
   knockbackForce: 2
   parryable: 1
+  cameraShakeDuration: 0.07
+  cameraShakeStrength: 0.07
+  cameraShakeType: 1

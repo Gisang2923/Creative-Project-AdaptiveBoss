@@ -24,5 +24,6 @@ MonoBehaviour:
   knockdownX: 9
   knockdownY: 3.5
   knockdownDuration: 0.8
-  cameraShakeDuration: 0.05
-  cameraShakeStrength: 0.035
+  cameraShakeDuration: 0.1
+  cameraShakeStrength: 0.12
+  cameraShakeType: 1

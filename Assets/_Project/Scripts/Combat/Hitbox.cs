@@ -195,6 +195,7 @@ public class Hitbox : MonoBehaviour
         );
         result.ContactPoint = contact;
         result.HasContactPoint = true;
+        result.ShakeType = attackData.cameraShakeType;
         return result;
     }
     private void OnDrawGizmosSelected()

@@ -33,6 +33,7 @@ public class AttackData : ScriptableObject
     [Header("Camera Shake")]
     public float cameraShakeDuration = 0f;
     public float cameraShakeStrength = 0f;
+    public CameraShakeType cameraShakeType = CameraShakeType.Omni;
 
     [Header("Hit Stop")]
     [Min(0f)]
