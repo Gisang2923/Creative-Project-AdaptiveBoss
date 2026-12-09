@@ -8723,6 +8723,122 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5f0aa6f9b4583124daa837e802efc158, type: 3}
+--- !u!1 &2138000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2138000001}
+  - component: {fileID: 2138000002}
+  m_Layer: 0
+  m_Name: PlayerContactShadow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2138000001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2138000000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2138000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2138000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01a25170026b77359b7fe41ea589b761, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ContactShadowController
+  shadowEnabled: 1
+  target: {fileID: 685367515}
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  shadowWidth: 1.1
+  shadowHeight: 0.22
+  shadowOpacity: 0.3
+  shadowColor: {r: 0, g: 0, b: 0, a: 1}
+  edgeSoftness: 0.6
+  groundOffset: 0.03
+  airborneOpacityMultiplier: 0.35
+  airborneScaleMultiplier: 0.65
+  fullAirborneHeight: 3
+--- !u!1 &2138000003
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2138000004}
+  - component: {fileID: 2138000005}
+  m_Layer: 0
+  m_Name: BossContactShadow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2138000004
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2138000003}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2138000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2138000003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01a25170026b77359b7fe41ea589b761, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ContactShadowController
+  shadowEnabled: 1
+  target: {fileID: 402595756}
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  shadowWidth: 1.5
+  shadowHeight: 0.28
+  shadowOpacity: 0.36
+  shadowColor: {r: 0, g: 0, b: 0, a: 1}
+  edgeSoftness: 0.6
+  groundOffset: 0.03
+  airborneOpacityMultiplier: 0.35
+  airborneScaleMultiplier: 0.65
+  fullAirborneHeight: 3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -8755,3 +8871,5 @@ SceneRoots:
   - {fileID: 910001005}
   - {fileID: 2135000001}
   - {fileID: 2137000001}
+  - {fileID: 2138000001}
+  - {fileID: 2138000004}
