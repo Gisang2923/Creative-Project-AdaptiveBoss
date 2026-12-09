@@ -186,7 +186,6 @@ public class BossAction : MonoBehaviour
     private Vector2 currentChargeSweepEnd;
     private AttackData currentChargeAttackData;
     private PlayerDamageReceiver chargePlayerDamageReceiver;
-    private PlayerCounter chargePlayerCounter;
     private bool dashSlashPresented;
     private float chargeDashDirection = 1f;
     private float defaultGravityScale;
@@ -205,11 +204,8 @@ public class BossAction : MonoBehaviour
         {
             chargePlayerDamageReceiver =
                 player.GetComponentInParent<PlayerDamageReceiver>();
-            chargePlayerCounter = player.GetComponentInParent<PlayerCounter>();
             if (chargePlayerDamageReceiver != null)
                 chargePlayerDamageReceiver.OnDamageApplied += HandleChargeContact;
-            if (chargePlayerCounter != null)
-                chargePlayerCounter.OnSuccessfulParry += HandleChargeContact;
         }
     }
 
@@ -217,8 +213,6 @@ public class BossAction : MonoBehaviour
     {
         if (chargePlayerDamageReceiver != null)
             chargePlayerDamageReceiver.OnDamageApplied -= HandleChargeContact;
-        if (chargePlayerCounter != null)
-            chargePlayerCounter.OnSuccessfulParry -= HandleChargeContact;
     }
 
     public void ExecuteAttack(BossAttack attack)

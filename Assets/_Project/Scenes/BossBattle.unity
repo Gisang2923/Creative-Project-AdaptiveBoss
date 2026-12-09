@@ -1809,8 +1809,8 @@ MonoBehaviour:
   - {fileID: 3044639786766628311, guid: 02a6b7f00471a944bb84fc0487b7f80c, type: 3}
   - {fileID: 7639833989663083896, guid: 02a6b7f00471a944bb84fc0487b7f80c, type: 3}
   - {fileID: 3691874744751210164, guid: 02a6b7f00471a944bb84fc0487b7f80c, type: 3}
-  slashScale: {x: 0.35, y: 0.35}
-  slashOffset: {x: 0, y: 0}
+  slashScale: {x: 0.5, y: 0.5}
+  slashOffset: {x: 0, y: 0.2}
   slashFps: 20
   slashMaterial: {fileID: 2100000, guid: 9d8a816dbdf44d1b9c5a0be0d5b3d66b, type: 2}
   slashColor: {r: 1, g: 1, b: 1, a: 1}
@@ -2182,6 +2182,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitVFXSpawner
   hitVfxEnabled: 1
+  hitParticlesEnabled: 1
   hitVfxPrefabs:
   - {fileID: 9001806828168439975, guid: 5fbc0f396e5fe0a41b817ca5739aff3d, type: 3}
   - {fileID: 9001806828168439975, guid: a0a6ebfb58a24724694d2bc135ba1f6e, type: 3}
